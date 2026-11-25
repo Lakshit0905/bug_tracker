@@ -34,9 +34,10 @@ export function RedirectIfAuthed({ children }: { children: ReactNode }) {
 }
 
 /** UI-level guard only — the API enforces the same rule and returns 403 regardless. */
-export function RequireCapability({ capability, children }: { capability: Capability; children: ReactNode }) {
+export function RequireCapability({ capability, children }: { capability: Capability | Capability[]; children: ReactNode }) {
   const { can } = useAuth()
-  if (!can(capability)) {
+  const any = Array.isArray(capability) ? capability : [capability]
+  if (!any.some(can)) {
     return (
       <EmptyState
         icon={<ShieldX className="size-8" />}

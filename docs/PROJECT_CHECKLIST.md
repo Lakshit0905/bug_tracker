@@ -83,11 +83,12 @@ Rule: a test is only ticked when it has actually been executed and passed; the e
 - [x] Release notes (`docs/releases/v1.0.md`), CHANGELOG, README for the released product, refreshed screenshots
 - [x] Merged to `main`, tagged `v1.0.0`, merged back to `develop`
 
-## Phase 9 — AI features
-- [ ] Provider abstraction (OpenAI, heuristic, disabled)
-- [ ] Categorisation, duplicates, priority, severity, summary, developer recommendation
-- [ ] Validation, timeouts, fallback, decision logging
-- [ ] AI analysis page + create-bug integration
+## Phase 9 — AI features ✅ (CR-009, merged to develop)
+- [x] Provider abstraction (OpenAI, heuristic, disabled)
+- [x] Categorisation, duplicates, priority, severity, summary, developer recommendation
+- [x] Validation, timeouts, fallback, decision logging
+- [x] AI analysis page + create-bug integration
+- [x] Tests executed: backend 1,079 · frontend 52 · E2E 228 · visual 6 (`docs/test-reports/phase9-ai-features.md`)
 
 ## Phase 10 — AI evaluation
 - [ ] Labelled dataset

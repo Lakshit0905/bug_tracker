@@ -64,3 +64,27 @@ class NotificationType(StrEnum):
     STATUS_CHANGED = "STATUS_CHANGED"
     COMMENT_ADDED = "COMMENT_ADDED"
     BUG_REOPENED = "BUG_REOPENED"
+
+
+class AIKind(StrEnum):
+    ANALYZE = "ANALYZE"
+    CATEGORIZE = "CATEGORIZE"
+    RECOMMEND = "RECOMMEND"
+    DUPLICATES = "DUPLICATES"
+    SUMMARIZE = "SUMMARIZE"
+
+
+class AIStatus(StrEnum):
+    SUCCESS = "SUCCESS"  # provider answered and the answer passed validation
+    PARTIAL = "PARTIAL"  # provider answered but some fields were invalid and dropped
+    TIMEOUT = "TIMEOUT"
+    FAILED = "FAILED"
+    DISABLED = "DISABLED"  # AI_PROVIDER=disabled or provider not configured
+
+
+class AIField(StrEnum):
+    CATEGORY = "CATEGORY"
+    SEVERITY = "SEVERITY"
+    PRIORITY = "PRIORITY"
+    DUPLICATE = "DUPLICATE"
+    ASSIGNEE = "ASSIGNEE"

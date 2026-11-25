@@ -1,20 +1,21 @@
-import { useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { ApiError } from '../../api/client'
 import { CATEGORY_LABEL, LEVEL_LABEL } from '../../lib/format'
-import { CATEGORIES, LEVELS, type Bug, type BugInput, type Category, type Priority, type Severity } from '../../types/api'
+import { CATEGORIES, LEVELS, type AISuggestion, type Bug, type BugInput, type Category, type Priority, type Severity } from '../../types/api'
+import { SuggestionHint } from '../ai/AIParts'
 import { Button } from '../ui/Button'
 import { Alert } from '../ui/Feedback'
 import { SelectField, TextArea, TextField } from '../ui/Field'
 
-type Values = Omit<BugInput, 'severity' | 'category' | 'priority'> & { severity: Severity | ''; category: Category | ''; priority: Priority | '' }
+export type FormValues = Omit<BugInput, 'severity' | 'category' | 'priority' | 'ai_analysis_id'> & { severity: Severity | ''; category: Category | ''; priority: Priority | '' }
 
 const LIMITS = { title: [5, 200], description: [10, 10_000], environment: [0, 255], long: [1, 5_000] } as const
 
-export function emptyBug(): Values {
+export function emptyBug(): FormValues {
   return { title: '', description: '', severity: '', category: '', priority: '', environment: '', steps_to_reproduce: '', expected_result: '', actual_result: '' }
 }
 
-export function fromBug(b: Bug): Values {
+export function fromBug(b: Bug): FormValues {
   return {
     title: b.title,
     description: b.description,
@@ -29,7 +30,7 @@ export function fromBug(b: Bug): Values {
 }
 
 /** Mirrors the API's limits so most mistakes are caught before a round-trip; the server stays authoritative. */
-export function validate(v: Values): Record<string, string> {
+export function validate(v: FormValues): Record<string, string> {
   const e: Record<string, string> = {}
   const len = (s: string) => s.trim().length
   if (len(v.title) < LIMITS.title[0]) e.title = 'Use at least 5 characters so others can find this bug.'
@@ -46,7 +47,7 @@ export function validate(v: Values): Record<string, string> {
 }
 
 interface Props {
-  initial: Values
+  initial: FormValues
   canSetPriority: boolean
   submitLabel: string
   onSubmit: (values: BugInput) => Promise<unknown>
@@ -54,15 +55,32 @@ interface Props {
   aside?: ReactNode
   /** In edit mode only changed fields are sent and priority has its own control. */
   mode: 'create' | 'edit'
+  /** v2.0 AI assist (create only): a panel above the classification fields, and suggestions shown under each field. */
+  assistant?: ReactNode
+  suggestions?: { category?: AISuggestion<Category> | null; severity?: AISuggestion<Severity> | null; priority?: AISuggestion<Priority> | null }
+  suggestionsStale?: boolean
+  onValuesChange?: (values: FormValues) => void
 }
 
-export function BugForm({ initial, canSetPriority, submitLabel, onSubmit, onCancel, aside, mode }: Props) {
-  const [values, setValues] = useState<Values>(initial)
+export function BugForm({ initial, canSetPriority, submitLabel, onSubmit, onCancel, aside, mode, assistant, suggestions, suggestionsStale, onValuesChange }: Props) {
+  const [values, setValues] = useState<FormValues>(initial)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [formError, setFormError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
 
-  const bind = (k: keyof Values) => ({
+  useEffect(() => {
+    onValuesChange?.(values)
+  }, [values, onValuesChange])
+
+  const applySuggestion = (k: 'category' | 'severity' | 'priority', v: string) => {
+    setValues((cur) => ({ ...cur, [k]: v }))
+    setErrors(({ [k]: _drop, ...rest }) => rest)
+  }
+  const pending = (['category', 'severity', ...(canSetPriority ? (['priority'] as const) : [])] as const).filter(
+    (k) => suggestions?.[k] && values[k] !== suggestions[k]!.value,
+  )
+
+  const bind = (k: keyof FormValues) => ({
     name: k,
     value: values[k],
     error: errors[k],
@@ -125,10 +143,25 @@ export function BugForm({ initial, canSetPriority, submitLabel, onSubmit, onCanc
       </div>
 
       <div className="flex flex-col gap-5 lg:border-l lg:border-line lg:pl-6">
+        {assistant}
+        {pending.length > 1 && (
+          <Button size="sm" className="-mt-2 self-start" onClick={() => pending.forEach((k) => applySuggestion(k, suggestions![k]!.value))} data-testid="ai-apply-all">
+            Apply all suggestions
+          </Button>
+        )}
         <SelectField label="Severity" required placeholder="Choose…" options={levelOptions} {...bind('severity')} hint="Technical impact" />
+        {suggestions?.severity && (
+          <SuggestionHint field="severity" suggestion={suggestions.severity} current={values.severity} label={(v) => LEVEL_LABEL[v]} onApply={(v) => applySuggestion('severity', v)} stale={suggestionsStale} />
+        )}
         <SelectField label="Category" required placeholder="Choose…" options={CATEGORIES.map((c) => ({ value: c, label: CATEGORY_LABEL[c] }))} {...bind('category')} />
+        {suggestions?.category && (
+          <SuggestionHint field="category" suggestion={suggestions.category} current={values.category} label={(v) => CATEGORY_LABEL[v]} onApply={(v) => applySuggestion('category', v)} stale={suggestionsStale} />
+        )}
         {mode === 'create' && canSetPriority && (
           <SelectField label="Priority" placeholder="Medium (default)" options={levelOptions} {...bind('priority')} hint="Business urgency" />
+        )}
+        {mode === 'create' && canSetPriority && suggestions?.priority && (
+          <SuggestionHint field="priority" suggestion={suggestions.priority} current={values.priority} label={(v) => LEVEL_LABEL[v]} onApply={(v) => applySuggestion('priority', v)} stale={suggestionsStale} />
         )}
         <TextField label="Environment" placeholder="Browser, OS, build or server" maxLength={255} {...bind('environment')} />
         {aside}

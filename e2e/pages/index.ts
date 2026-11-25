@@ -88,6 +88,22 @@ export class BugFormPage {
   field = (name: string) => this.page.getByTestId(`field-${name}`)
   readonly submit = () => this.page.getByTestId('submit-bug')
 
+  // ---- v2.0 AI assist on the report form
+  readonly assistant = () => this.page.getByTestId('ai-assistant')
+  readonly runAI = () => this.page.getByTestId('ai-run')
+  readonly suggestion = (field: 'severity' | 'category' | 'priority') => this.page.getByTestId(`ai-suggestion-${field}`)
+  readonly apply = (field: 'severity' | 'category' | 'priority') => this.page.getByTestId(`ai-apply-${field}`)
+  readonly applyAll = () => this.page.getByTestId('ai-apply-all')
+  readonly duplicates = () => this.assistant().getByTestId('ai-duplicate')
+  readonly duplicateDialog = () => this.page.getByTestId('duplicate-dialog')
+
+  /** Ask for suggestions and wait until the assistant has settled (ready or unavailable). */
+  async suggest() {
+    await this.runAI().click()
+    // A failed or aborted request produces no response to wait for, so wait on the UI state instead.
+    await expect(this.assistant()).toHaveAttribute('data-state', /^(ready|unavailable)$/)
+  }
+
   async goto() {
     await this.page.goto('/bugs/new')
   }
@@ -146,6 +162,29 @@ export class BugDetailPage {
   async upload(file: { name: string; mimeType: string; buffer: Buffer }) {
     await this.page.getByTestId('attachment-input').setInputFiles(file)
     await expect(this.attachments().getByText(file.name)).toBeVisible()
+  }
+}
+
+/** v2.0 AI assist panel on the bug detail page. */
+export class BugAIPanel {
+  constructor(readonly page: Page) {}
+  readonly root = () => this.page.getByTestId('bug-ai-panel')
+  readonly summarize = () => this.page.getByTestId('ai-summarize')
+  readonly triage = () => this.page.getByTestId('ai-triage')
+  readonly summary = () => this.page.getByTestId('ai-summary')
+  readonly keyFacts = () => this.page.getByTestId('ai-key-facts').locator('li')
+  readonly developers = () => this.page.getByTestId('ai-developer')
+  readonly priority = () => this.page.getByTestId('ai-priority')
+}
+
+export class AITriagePage {
+  constructor(readonly page: Page) {}
+  readonly provider = () => this.page.getByTestId('ai-provider')
+  readonly fieldStats = (field: string) => this.page.locator(`[data-testid="ai-field-stats"][data-field="${field}"]`)
+  readonly rows = () => this.page.getByTestId('ai-log-row')
+  async goto() {
+    await this.page.goto('/ai')
+    await expect(this.page.getByTestId('ai-log')).toBeVisible()
   }
 }
 

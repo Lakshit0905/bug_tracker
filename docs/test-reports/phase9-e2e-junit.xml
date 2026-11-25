@@ -1,0 +1,488 @@
+<testsuites id="" name="" tests="228" failures="0" skipped="0" errors="0" time="355.54501899999997">
+<testsuite name="api/ai.api.spec.ts" timestamp="2026-11-25T04:37:52.227Z" hostname="api" tests="10" failures="0" skipped="0" time="0.691" errors="0">
+<testcase name="status reports the provider and thresholds and never includes secrets" classname="api/ai.api.spec.ts" time="0.022">
+</testcase>
+<testcase name="analyze: every suggestion carries a confidence in [0,1] and an explanation; nothing is persisted on the bug side" classname="api/ai.api.spec.ts" time="0.126">
+</testcase>
+<testcase name="categorize returns only the category suggestion" classname="api/ai.api.spec.ts" time="0.026">
+</testcase>
+<testcase name="validation: too-short drafts and ambiguous targets are 422 with field details" classname="api/ai.api.spec.ts" time="0.043">
+</testcase>
+<testcase name="duplicates: an existing bug with the same wording is the top match, above the threshold; the bug itself is excluded" classname="api/ai.api.spec.ts" time="0.136">
+</testcase>
+<testcase name="summarize an existing bug returns a summary and key facts, but no classification" classname="api/ai.api.spec.ts" time="0.048">
+</testcase>
+<testcase name="recommendations rank active developers with a score and reasons" classname="api/ai.api.spec.ts" time="0.03">
+</testcase>
+<testcase name="creating a bug with ai_analysis_id logs accepted and overridden fields; reuse and foreign analyses are refused" classname="api/ai.api.spec.ts" time="0.09">
+</testcase>
+<testcase name="duplicate decision: recorded once, only by the requester, only for a bug that was suggested" classname="api/ai.api.spec.ts" time="0.116">
+</testcase>
+<testcase name="analysis log and stats: own scope for testers, everyone for PMs" classname="api/ai.api.spec.ts" time="0.054">
+</testcase>
+</testsuite>
+<testsuite name="api/auth-users.api.spec.ts" timestamp="2026-11-25T04:37:52.227Z" hostname="api" tests="14" failures="0" skipped="0" time="5.252" errors="0">
+<testcase name="Health › liveness and readiness are documented and healthy" classname="api/auth-users.api.spec.ts" time="0.022">
+</testcase>
+<testcase name="Auth API › register → login → me → refresh → logout round trip" classname="api/auth-users.api.spec.ts" time="0.623">
+</testcase>
+<testcase name="Auth API › replaying a rotated refresh token is detected" classname="api/auth-users.api.spec.ts" time="0.315">
+</testcase>
+<testcase name="Auth API › negative and boundary › register password: 7 characters → 422" classname="api/auth-users.api.spec.ts" time="0.023">
+</testcase>
+<testcase name="Auth API › negative and boundary › register password: 8 characters (minimum) → 201" classname="api/auth-users.api.spec.ts" time="0.301">
+</testcase>
+<testcase name="Auth API › negative and boundary › register password: 72 bytes (maximum) → 201" classname="api/auth-users.api.spec.ts" time="0.307">
+</testcase>
+<testcase name="Auth API › negative and boundary › register password: 73 bytes → 422" classname="api/auth-users.api.spec.ts" time="0.013">
+</testcase>
+<testcase name="Auth API › negative and boundary › register password: no digit → 422" classname="api/auth-users.api.spec.ts" time="0.011">
+</testcase>
+<testcase name="Auth API › negative and boundary › duplicate email (any case) → 409 EMAIL_TAKEN" classname="api/auth-users.api.spec.ts" time="0.02">
+</testcase>
+<testcase name="Auth API › negative and boundary › wrong password and unknown email are indistinguishable" classname="api/auth-users.api.spec.ts" time="0.88">
+</testcase>
+<testcase name="Auth API › negative and boundary › protected endpoint without / with a bad token → 401 with request id" classname="api/auth-users.api.spec.ts" time="0.019">
+</testcase>
+<testcase name="Users API › profile update and password change" classname="api/auth-users.api.spec.ts" time="2.031">
+</testcase>
+<testcase name="Users API › admin search, role change and status change with self-protection" classname="api/auth-users.api.spec.ts" time="0.383">
+</testcase>
+<testcase name="Users API › developer list for assignment contains only active developers" classname="api/auth-users.api.spec.ts" time="0.304">
+</testcase>
+</testsuite>
+<testsuite name="api/authz-matrix.api.spec.ts" timestamp="2026-11-25T04:37:52.227Z" hostname="api" tests="89" failures="0" skipped="0" time="1.187" errors="0">
+<testcase name="list bugs — tester allowed" classname="api/authz-matrix.api.spec.ts" time="0.01">
+</testcase>
+<testcase name="list bugs — dev allowed" classname="api/authz-matrix.api.spec.ts" time="0.016">
+</testcase>
+<testcase name="list bugs — pm allowed" classname="api/authz-matrix.api.spec.ts" time="0.009">
+</testcase>
+<testcase name="list bugs — admin allowed" classname="api/authz-matrix.api.spec.ts" time="0.012">
+</testcase>
+<testcase name="view bug — tester allowed" classname="api/authz-matrix.api.spec.ts" time="0.015">
+</testcase>
+<testcase name="view bug — dev allowed" classname="api/authz-matrix.api.spec.ts" time="0.009">
+</testcase>
+<testcase name="view bug — pm allowed" classname="api/authz-matrix.api.spec.ts" time="0.009">
+</testcase>
+<testcase name="view bug — admin allowed" classname="api/authz-matrix.api.spec.ts" time="0.01">
+</testcase>
+<testcase name="view history — tester allowed" classname="api/authz-matrix.api.spec.ts" time="0.018">
+</testcase>
+<testcase name="view history — dev allowed" classname="api/authz-matrix.api.spec.ts" time="0.01">
+</testcase>
+<testcase name="view history — pm allowed" classname="api/authz-matrix.api.spec.ts" time="0.01">
+</testcase>
+<testcase name="view history — admin allowed" classname="api/authz-matrix.api.spec.ts" time="0.01">
+</testcase>
+<testcase name="create bug — tester allowed" classname="api/authz-matrix.api.spec.ts" time="0.017">
+</testcase>
+<testcase name="create bug — dev denied" classname="api/authz-matrix.api.spec.ts" time="0.007">
+</testcase>
+<testcase name="create bug — pm allowed" classname="api/authz-matrix.api.spec.ts" time="0.014">
+</testcase>
+<testcase name="create bug — admin denied" classname="api/authz-matrix.api.spec.ts" time="0.007">
+</testcase>
+<testcase name="set priority — tester denied" classname="api/authz-matrix.api.spec.ts" time="0.009">
+</testcase>
+<testcase name="set priority — dev denied" classname="api/authz-matrix.api.spec.ts" time="0.02">
+</testcase>
+<testcase name="set priority — pm allowed" classname="api/authz-matrix.api.spec.ts" time="0.032">
+</testcase>
+<testcase name="set priority — admin denied" classname="api/authz-matrix.api.spec.ts" time="0.006">
+</testcase>
+<testcase name="assign — tester denied" classname="api/authz-matrix.api.spec.ts" time="0.009">
+</testcase>
+<testcase name="assign — dev denied" classname="api/authz-matrix.api.spec.ts" time="0.007">
+</testcase>
+<testcase name="assign — pm allowed" classname="api/authz-matrix.api.spec.ts" time="0.015">
+</testcase>
+<testcase name="assign — admin denied" classname="api/authz-matrix.api.spec.ts" time="0.006">
+</testcase>
+<testcase name="comment — tester allowed" classname="api/authz-matrix.api.spec.ts" time="0.02">
+</testcase>
+<testcase name="comment — dev allowed" classname="api/authz-matrix.api.spec.ts" time="0.016">
+</testcase>
+<testcase name="comment — pm allowed" classname="api/authz-matrix.api.spec.ts" time="0.012">
+</testcase>
+<testcase name="comment — admin denied" classname="api/authz-matrix.api.spec.ts" time="0.01">
+</testcase>
+<testcase name="workload — tester denied" classname="api/authz-matrix.api.spec.ts" time="0.008">
+</testcase>
+<testcase name="workload — dev denied" classname="api/authz-matrix.api.spec.ts" time="0.005">
+</testcase>
+<testcase name="workload — pm allowed" classname="api/authz-matrix.api.spec.ts" time="0.011">
+</testcase>
+<testcase name="workload — admin allowed" classname="api/authz-matrix.api.spec.ts" time="0.007">
+</testcase>
+<testcase name="reports — tester denied" classname="api/authz-matrix.api.spec.ts" time="0.008">
+</testcase>
+<testcase name="reports — dev denied" classname="api/authz-matrix.api.spec.ts" time="0.006">
+</testcase>
+<testcase name="reports — pm allowed" classname="api/authz-matrix.api.spec.ts" time="0.015">
+</testcase>
+<testcase name="reports — admin allowed" classname="api/authz-matrix.api.spec.ts" time="0.011">
+</testcase>
+<testcase name="developer list — tester denied" classname="api/authz-matrix.api.spec.ts" time="0.008">
+</testcase>
+<testcase name="developer list — dev denied" classname="api/authz-matrix.api.spec.ts" time="0.006">
+</testcase>
+<testcase name="developer list — pm allowed" classname="api/authz-matrix.api.spec.ts" time="0.007">
+</testcase>
+<testcase name="developer list — admin allowed" classname="api/authz-matrix.api.spec.ts" time="0.015">
+</testcase>
+<testcase name="user admin: search — tester denied" classname="api/authz-matrix.api.spec.ts" time="0.008">
+</testcase>
+<testcase name="user admin: search — dev denied" classname="api/authz-matrix.api.spec.ts" time="0.007">
+</testcase>
+<testcase name="user admin: search — pm denied" classname="api/authz-matrix.api.spec.ts" time="0.006">
+</testcase>
+<testcase name="user admin: search — admin allowed" classname="api/authz-matrix.api.spec.ts" time="0.011">
+</testcase>
+<testcase name="user admin: view user — tester denied" classname="api/authz-matrix.api.spec.ts" time="0.008">
+</testcase>
+<testcase name="user admin: view user — dev denied" classname="api/authz-matrix.api.spec.ts" time="0.005">
+</testcase>
+<testcase name="user admin: view user — pm denied" classname="api/authz-matrix.api.spec.ts" time="0.005">
+</testcase>
+<testcase name="user admin: view user — admin allowed" classname="api/authz-matrix.api.spec.ts" time="0.006">
+</testcase>
+<testcase name="user admin: change role — tester denied" classname="api/authz-matrix.api.spec.ts" time="0.006">
+</testcase>
+<testcase name="user admin: change role — dev denied" classname="api/authz-matrix.api.spec.ts" time="0.006">
+</testcase>
+<testcase name="user admin: change role — pm denied" classname="api/authz-matrix.api.spec.ts" time="0.006">
+</testcase>
+<testcase name="user admin: change role — admin allowed" classname="api/authz-matrix.api.spec.ts" time="0.007">
+</testcase>
+<testcase name="AI status — tester allowed" classname="api/authz-matrix.api.spec.ts" time="0.005">
+</testcase>
+<testcase name="AI status — dev allowed" classname="api/authz-matrix.api.spec.ts" time="0.005">
+</testcase>
+<testcase name="AI status — pm allowed" classname="api/authz-matrix.api.spec.ts" time="0.007">
+</testcase>
+<testcase name="AI status — admin allowed" classname="api/authz-matrix.api.spec.ts" time="0.007">
+</testcase>
+<testcase name="AI analyze draft — tester allowed" classname="api/authz-matrix.api.spec.ts" time="0.038">
+</testcase>
+<testcase name="AI analyze draft — dev denied" classname="api/authz-matrix.api.spec.ts" time="0.01">
+</testcase>
+<testcase name="AI analyze draft — pm allowed" classname="api/authz-matrix.api.spec.ts" time="0.039">
+</testcase>
+<testcase name="AI analyze draft — admin denied" classname="api/authz-matrix.api.spec.ts" time="0.006">
+</testcase>
+<testcase name="AI categorize draft — tester allowed" classname="api/authz-matrix.api.spec.ts" time="0.01">
+</testcase>
+<testcase name="AI categorize draft — dev denied" classname="api/authz-matrix.api.spec.ts" time="0.01">
+</testcase>
+<testcase name="AI categorize draft — pm allowed" classname="api/authz-matrix.api.spec.ts" time="0.011">
+</testcase>
+<testcase name="AI categorize draft — admin denied" classname="api/authz-matrix.api.spec.ts" time="0.015">
+</testcase>
+<testcase name="AI recommendations — tester allowed" classname="api/authz-matrix.api.spec.ts" time="0.018">
+</testcase>
+<testcase name="AI recommendations — dev denied" classname="api/authz-matrix.api.spec.ts" time="0.008">
+</testcase>
+<testcase name="AI recommendations — pm allowed" classname="api/authz-matrix.api.spec.ts" time="0.015">
+</testcase>
+<testcase name="AI recommendations — admin denied" classname="api/authz-matrix.api.spec.ts" time="0.011">
+</testcase>
+<testcase name="AI duplicates — tester allowed" classname="api/authz-matrix.api.spec.ts" time="0.027">
+</testcase>
+<testcase name="AI duplicates — dev allowed" classname="api/authz-matrix.api.spec.ts" time="0.029">
+</testcase>
+<testcase name="AI duplicates — pm allowed" classname="api/authz-matrix.api.spec.ts" time="0.028">
+</testcase>
+<testcase name="AI duplicates — admin allowed" classname="api/authz-matrix.api.spec.ts" time="0.025">
+</testcase>
+<testcase name="AI summarize — tester allowed" classname="api/authz-matrix.api.spec.ts" time="0.014">
+</testcase>
+<testcase name="AI summarize — dev allowed" classname="api/authz-matrix.api.spec.ts" time="0.011">
+</testcase>
+<testcase name="AI summarize — pm allowed" classname="api/authz-matrix.api.spec.ts" time="0.011">
+</testcase>
+<testcase name="AI summarize — admin allowed" classname="api/authz-matrix.api.spec.ts" time="0.011">
+</testcase>
+<testcase name="AI analysis log — tester allowed" classname="api/authz-matrix.api.spec.ts" time="0.021">
+</testcase>
+<testcase name="AI analysis log — dev denied" classname="api/authz-matrix.api.spec.ts" time="0.01">
+</testcase>
+<testcase name="AI analysis log — pm allowed" classname="api/authz-matrix.api.spec.ts" time="0.019">
+</testcase>
+<testcase name="AI analysis log — admin allowed" classname="api/authz-matrix.api.spec.ts" time="0.012">
+</testcase>
+<testcase name="AI stats — tester allowed" classname="api/authz-matrix.api.spec.ts" time="0.013">
+</testcase>
+<testcase name="AI stats — dev denied" classname="api/authz-matrix.api.spec.ts" time="0.011">
+</testcase>
+<testcase name="AI stats — pm allowed" classname="api/authz-matrix.api.spec.ts" time="0.01">
+</testcase>
+<testcase name="AI stats — admin allowed" classname="api/authz-matrix.api.spec.ts" time="0.009">
+</testcase>
+<testcase name="user admin: change status — tester denied" classname="api/authz-matrix.api.spec.ts" time="0.009">
+</testcase>
+<testcase name="user admin: change status — dev denied" classname="api/authz-matrix.api.spec.ts" time="0.007">
+</testcase>
+<testcase name="user admin: change status — pm denied" classname="api/authz-matrix.api.spec.ts" time="0.007">
+</testcase>
+<testcase name="user admin: change status — admin allowed" classname="api/authz-matrix.api.spec.ts" time="0.008">
+</testcase>
+<testcase name="every protected operation rejects anonymous callers with 401" classname="api/authz-matrix.api.spec.ts" time="0.147">
+</testcase>
+</testsuite>
+<testsuite name="api/bugs.api.spec.ts" timestamp="2026-11-25T04:37:52.227Z" hostname="api" tests="19" failures="0" skipped="0" time="1.078" errors="0">
+<testcase name="Bug CRUD › create returns 201 with Location, key and defaults" classname="api/bugs.api.spec.ts" time="0.031">
+</testcase>
+<testcase name="Bug CRUD › create rejects title=abcd with 422" classname="api/bugs.api.spec.ts" time="0.012">
+</testcase>
+<testcase name="Bug CRUD › create rejects title=xxxxxxxxxxxx with 422" classname="api/bugs.api.spec.ts" time="0.008">
+</testcase>
+<testcase name="Bug CRUD › create rejects description=short with 422" classname="api/bugs.api.spec.ts" time="0.007">
+</testcase>
+<testcase name="Bug CRUD › create rejects severity=BLOCKER with 422" classname="api/bugs.api.spec.ts" time="0.008">
+</testcase>
+<testcase name="Bug CRUD › create rejects category=FRONTEND with 422" classname="api/bugs.api.spec.ts" time="0.006">
+</testcase>
+<testcase name="Bug CRUD › create rejects status=CLOSED with 422" classname="api/bugs.api.spec.ts" time="0.007">
+</testcase>
+<testcase name="Bug CRUD › only PMs may set priority on create" classname="api/bugs.api.spec.ts" time="0.022">
+</testcase>
+<testcase name="Bug CRUD › edit: reporter while NEW, other tester forbidden, PM allowed, empty patch 422" classname="api/bugs.api.spec.ts" time="0.402">
+</testcase>
+<testcase name="Bug CRUD › priority and assignment are PM-only and validated" classname="api/bugs.api.spec.ts" time="0.113">
+</testcase>
+<testcase name="Search › filters combine and totals agree with returned items" classname="api/bugs.api.spec.ts" time="0.088">
+</testcase>
+<testcase name="Search › bug key search and literal wildcard characters" classname="api/bugs.api.spec.ts" time="0.038">
+</testcase>
+<testcase name="Search › priority sort uses business rank" classname="api/bugs.api.spec.ts" time="0.024">
+</testcase>
+<testcase name="Search › invalid search {&quot;page&quot;:0} → 422" classname="api/bugs.api.spec.ts" time="0.014">
+</testcase>
+<testcase name="Search › invalid search {&quot;page_size&quot;:101} → 422" classname="api/bugs.api.spec.ts" time="0.008">
+</testcase>
+<testcase name="Search › invalid search {&quot;status&quot;:&quot;DONE&quot;} → 422" classname="api/bugs.api.spec.ts" time="0.008">
+</testcase>
+<testcase name="Search › invalid search {&quot;sort&quot;:&quot;reporter&quot;} → 422" classname="api/bugs.api.spec.ts" time="0.008">
+</testcase>
+<testcase name="Search › invalid search {&quot;created_from&quot;:&quot;2026-02-01&quot;,&quot;created_to&quot;:&quot;2026-01-01&quot;} → 422" classname="api/bugs.api.spec.ts" time="0.008">
+</testcase>
+<testcase name="Workflow › full lifecycle with timestamps, allowed-transitions and error codes" classname="api/bugs.api.spec.ts" time="0.266">
+</testcase>
+</testsuite>
+<testsuite name="api/children-dashboard.api.spec.ts" timestamp="2026-11-25T04:37:52.227Z" hostname="api" tests="8" failures="0" skipped="0" time="0.594" errors="0">
+<testcase name="Comments and history › comments are listed oldest first and audited" classname="api/children-dashboard.api.spec.ts" time="0.069">
+</testcase>
+<testcase name="Comments and history › comment boundaries: empty → 422, 5000 chars → 201, 5001 → 422" classname="api/children-dashboard.api.spec.ts" time="0.041">
+</testcase>
+<testcase name="Attachments › upload, list and download round-trip with safe headers" classname="api/children-dashboard.api.spec.ts" time="0.071">
+</testcase>
+<testcase name="Attachments › rejects disguised, disallowed, empty and oversized files" classname="api/children-dashboard.api.spec.ts" time="0.153">
+</testcase>
+<testcase name="Notifications › unread count, list, mark one, mark all — scoped to the recipient" classname="api/children-dashboard.api.spec.ts" time="0.117">
+</testcase>
+<testcase name="Dashboard and reports › summary totals are internally consistent" classname="api/children-dashboard.api.spec.ts" time="0.027">
+</testcase>
+<testcase name="Dashboard and reports › trends return one zero-filled point per day; range boundaries enforced" classname="api/children-dashboard.api.spec.ts" time="0.067">
+</testcase>
+<testcase name="Dashboard and reports › activity, workload and reports" classname="api/children-dashboard.api.spec.ts" time="0.049">
+</testcase>
+</testsuite>
+<testsuite name="api/zz-coverage.api.spec.ts" timestamp="2026-11-25T04:37:52.227Z" hostname="api" tests="1" failures="0" skipped="0" time="0.002" errors="0">
+<testcase name="every documented API operation is exercised by the black-box suite" classname="api/zz-coverage.api.spec.ts" time="0.002">
+</testcase>
+</testsuite>
+<testsuite name="functional/ai.spec.ts" timestamp="2026-11-25T04:37:52.227Z" hostname="functional" tests="11" failures="0" skipped="0" time="40.475" errors="0">
+<testcase name="AI assist on the report form › suggestions appear only on request; apply one, override another; both outcomes are logged" classname="functional/ai.spec.ts" time="4.201">
+</testcase>
+<testcase name="AI assist on the report form › “Apply all” fills every suggested field; editing the text marks suggestions out of date until refreshed" classname="functional/ai.spec.ts" time="2.779">
+</testcase>
+<testcase name="AI assist on the report form › testers get severity and category suggestions but never a priority suggestion" classname="functional/ai.spec.ts" time="2.76">
+</testcase>
+<testcase name="Duplicate warning › a likely duplicate is shown before submitting; opening it records that the reporter followed the suggestion" classname="functional/ai.spec.ts" time="3.984">
+</testcase>
+<testcase name="Duplicate warning › “Report anyway” creates the bug and records that the duplicate suggestion was overridden" classname="functional/ai.spec.ts" time="3.912">
+</testcase>
+<testcase name="Fallback to the manual workflow › network failure: the reporter is told and can still submit manually" classname="functional/ai.spec.ts" time="3.35">
+</testcase>
+<testcase name="Fallback to the manual workflow › server-side timeout: the message from the API is shown and the chosen values are saved untouched" classname="functional/ai.spec.ts" time="3.269">
+</testcase>
+<testcase name="Fallback to the manual workflow › AI switched off for the workspace: no button, a short note, v1.0 form" classname="functional/ai.spec.ts" time="3.353">
+</testcase>
+<testcase name="AI assist on an existing bug › anyone can summarise; developers get no triage actions" classname="functional/ai.spec.ts" time="2.603">
+</testcase>
+<testcase name="AI assist on an existing bug › PM assigns the top suggested developer; the bug updates and the decision is logged as followed" classname="functional/ai.spec.ts" time="3.058">
+</testcase>
+<testcase name="AI triage page › a tester sees only their own analyses; the PM sees everyone’s with names; developers have no access" classname="functional/ai.spec.ts" time="7.206">
+</testcase>
+</testsuite>
+<testsuite name="functional/auth-rbac.spec.ts" timestamp="2026-11-25T04:37:52.227Z" hostname="functional" tests="18" failures="0" skipped="0" time="38.255" errors="0">
+<testcase name="Login › tester signs in through the form and lands on the dashboard" classname="functional/auth-rbac.spec.ts" time="2.044">
+</testcase>
+<testcase name="Login › dev signs in through the form and lands on the dashboard" classname="functional/auth-rbac.spec.ts" time="2.196">
+</testcase>
+<testcase name="Login › pm signs in through the form and lands on the dashboard" classname="functional/auth-rbac.spec.ts" time="2.305">
+</testcase>
+<testcase name="Login › admin signs in through the form and lands on the dashboard" classname="functional/auth-rbac.spec.ts" time="2.32">
+</testcase>
+<testcase name="Login › wrong password shows a clear error and stays on the form" classname="functional/auth-rbac.spec.ts" time="1.3">
+</testcase>
+<testcase name="Login › sign-in button is disabled until both fields are filled" classname="functional/auth-rbac.spec.ts" time="0.89">
+</testcase>
+<testcase name="Login › a signed-in user who opens /login is sent to the dashboard" classname="functional/auth-rbac.spec.ts" time="1.797">
+</testcase>
+<testcase name="Login › registration validates fields before calling the server" classname="functional/auth-rbac.spec.ts" time="1.023">
+</testcase>
+<testcase name="Role-based access in the UI › tester: navigation shows exactly the permitted sections" classname="functional/auth-rbac.spec.ts" time="1.281">
+</testcase>
+<testcase name="Role-based access in the UI › dev: navigation shows exactly the permitted sections" classname="functional/auth-rbac.spec.ts" time="1.822">
+</testcase>
+<testcase name="Role-based access in the UI › pm: navigation shows exactly the permitted sections" classname="functional/auth-rbac.spec.ts" time="1.287">
+</testcase>
+<testcase name="Role-based access in the UI › admin: navigation shows exactly the permitted sections" classname="functional/auth-rbac.spec.ts" time="1.603">
+</testcase>
+<testcase name="Role-based access in the UI › tester opening /users directly sees an access message and no data request is made" classname="functional/auth-rbac.spec.ts" time="1.647">
+</testcase>
+<testcase name="Role-based access in the UI › dev opening /reports directly sees an access message and no data request is made" classname="functional/auth-rbac.spec.ts" time="1.701">
+</testcase>
+<testcase name="Role-based access in the UI › dev opening /bugs/new directly sees an access message and no data request is made" classname="functional/auth-rbac.spec.ts" time="1.66">
+</testcase>
+<testcase name="Role-based access in the UI › admin opening /bugs/new directly sees an access message and no data request is made" classname="functional/auth-rbac.spec.ts" time="1.662">
+</testcase>
+<testcase name="Role-based access in the UI › tester opening /reports directly sees an access message and no data request is made" classname="functional/auth-rbac.spec.ts" time="1.627">
+</testcase>
+<testcase name="Role-based access in the UI › edit, assignee and priority controls follow ownership and role" classname="functional/auth-rbac.spec.ts" time="10.09">
+</testcase>
+</testsuite>
+<testsuite name="functional/bugs.spec.ts" timestamp="2026-11-25T04:37:52.227Z" hostname="functional" tests="21" failures="0" skipped="0" time="66.581" errors="0">
+<testcase name="Report and edit bugs › empty submit shows every required-field message and sends nothing" classname="functional/bugs.spec.ts" time="2.171">
+</testcase>
+<testcase name="Report and edit bugs › title boundary: 4 characters rejected, 5 accepted" classname="functional/bugs.spec.ts" time="3.051">
+</testcase>
+<testcase name="Report and edit bugs › tester never sees the priority field; PM can set it on create" classname="functional/bugs.spec.ts" time="4.702">
+</testcase>
+<testcase name="Report and edit bugs › reporter edits their bug; only changed fields are saved and audited" classname="functional/bugs.spec.ts" time="3.372">
+</testcase>
+<testcase name="Report and edit bugs › closed bugs show no edit button and the edit URL explains why" classname="functional/bugs.spec.ts" time="2.73">
+</testcase>
+<testcase name="Assignment › PM assigns, the developer gets an unread notification, reassignment notifies both" classname="functional/bugs.spec.ts" time="4.55">
+</testcase>
+<testcase name="Assignment › the unassign option is disabled while a bug is being worked on" classname="functional/bugs.spec.ts" time="3.249">
+</testcase>
+<testcase name="Assignment › deactivated developers are not offered for assignment" classname="functional/bugs.spec.ts" time="3.413">
+</testcase>
+<testcase name="Status transitions offered in the UI › NEW as pm → Triage" classname="functional/bugs.spec.ts" time="3.194">
+</testcase>
+<testcase name="Status transitions offered in the UI › NEW as tester → no actions" classname="functional/bugs.spec.ts" time="2.986">
+</testcase>
+<testcase name="Status transitions offered in the UI › OPEN as dev → Start work" classname="functional/bugs.spec.ts" time="3.306">
+</testcase>
+<testcase name="Status transitions offered in the UI › OPEN as dev2 → no actions" classname="functional/bugs.spec.ts" time="2.685">
+</testcase>
+<testcase name="Status transitions offered in the UI › IN_PROGRESS as dev → Resolve" classname="functional/bugs.spec.ts" time="2.776">
+</testcase>
+<testcase name="Status transitions offered in the UI › RESOLVED as tester → Verify &amp; close, Reopen" classname="functional/bugs.spec.ts" time="3.079">
+</testcase>
+<testcase name="Status transitions offered in the UI › RESOLVED as dev → no actions" classname="functional/bugs.spec.ts" time="2.781">
+</testcase>
+<testcase name="Status transitions offered in the UI › REOPENED as pm → Re-triage" classname="functional/bugs.spec.ts" time="3.044">
+</testcase>
+<testcase name="Status transitions offered in the UI › REOPENED as dev → Resume work" classname="functional/bugs.spec.ts" time="3.082">
+</testcase>
+<testcase name="Status transitions offered in the UI › CLOSED as tester2 → Reopen" classname="functional/bugs.spec.ts" time="3.102">
+</testcase>
+<testcase name="Status transitions offered in the UI › CLOSED as admin → no actions" classname="functional/bugs.spec.ts" time="3.041">
+</testcase>
+<testcase name="Status transitions offered in the UI › resolve dialog requires notes; cancelling changes nothing" classname="functional/bugs.spec.ts" time="2.818">
+</testcase>
+<testcase name="Status transitions offered in the UI › the lifecycle indicator tracks the current status" classname="functional/bugs.spec.ts" time="3.449">
+</testcase>
+</testsuite>
+<testsuite name="functional/search-dashboard.spec.ts" timestamp="2026-11-25T04:37:52.227Z" hostname="functional" tests="11" failures="0" skipped="0" time="35.9" errors="0">
+<testcase name="Search and filtering › keyword search narrows the list and is kept in the URL across reloads" classname="functional/search-dashboard.spec.ts" time="4.099">
+</testcase>
+<testcase name="Search and filtering › severity and category filters combine" classname="functional/search-dashboard.spec.ts" time="2.586">
+</testcase>
+<testcase name="Search and filtering › sorting by priority orders rows by business rank" classname="functional/search-dashboard.spec.ts" time="2.96">
+</testcase>
+<testcase name="Search and filtering › bug key search jumps to the exact bug" classname="functional/search-dashboard.spec.ts" time="2.052">
+</testcase>
+<testcase name="Search and filtering › scope buttons, pagination and empty state" classname="functional/search-dashboard.spec.ts" time="3.748">
+</testcase>
+<testcase name="Dashboard › PM sees workload; developer sees their own queue instead" classname="functional/search-dashboard.spec.ts" time="4.9">
+</testcase>
+<testcase name="Dashboard › critical KPI matches the API and links to the filtered list" classname="functional/search-dashboard.spec.ts" time="2.949">
+</testcase>
+<testcase name="Dashboard › trend range buttons change the period shown" classname="functional/search-dashboard.spec.ts" time="2.573">
+</testcase>
+<testcase name="Dashboard › recent activity shows a change moments after it happens" classname="functional/search-dashboard.spec.ts" time="2.449">
+</testcase>
+<testcase name="Notifications and user administration › opening a notification marks it read and navigates to the bug; mark all clears the badge" classname="functional/search-dashboard.spec.ts" time="4.447">
+</testcase>
+<testcase name="Notifications and user administration › admin can search users; cancelling deactivation changes nothing; own row is locked" classname="functional/search-dashboard.spec.ts" time="3.137">
+</testcase>
+</testsuite>
+<testsuite name="a11y/axe.spec.ts" timestamp="2026-11-25T04:37:52.227Z" hostname="a11y" tests="9" failures="0" skipped="0" time="80.541" errors="0">
+<testcase name="light theme › sign-in and registration" classname="a11y/axe.spec.ts" time="4.723">
+</testcase>
+<testcase name="light theme › dashboard, bug list and reports (project manager)" classname="a11y/axe.spec.ts" time="12.366">
+</testcase>
+<testcase name="light theme › bug details, report form and notifications (tester)" classname="a11y/axe.spec.ts" time="17.865">
+</testcase>
+<testcase name="light theme › user management (admin)" classname="a11y/axe.spec.ts" time="4.231">
+</testcase>
+<testcase name="dark theme › sign-in and registration" classname="a11y/axe.spec.ts" time="4.512">
+</testcase>
+<testcase name="dark theme › dashboard, bug list and reports (project manager)" classname="a11y/axe.spec.ts" time="12.247">
+</testcase>
+<testcase name="dark theme › bug details, report form and notifications (tester)" classname="a11y/axe.spec.ts" time="18.124">
+</testcase>
+<testcase name="dark theme › user management (admin)" classname="a11y/axe.spec.ts" time="4.234">
+</testcase>
+<testcase name="the app is fully usable from the keyboard: skip link, menu and dialog" classname="a11y/axe.spec.ts" time="2.239">
+</testcase>
+</testsuite>
+<testsuite name="integration/consistency.spec.ts" timestamp="2026-11-25T04:37:52.227Z" hostname="integration" tests="4" failures="0" skipped="0" time="13.104" errors="0">
+<testcase name="UI, API and database agree › dashboard counts match the API and the filtered bug list" classname="integration/consistency.spec.ts" time="3.924">
+</testcase>
+<testcase name="UI, API and database agree › a bug reported in the UI is immediately searchable and counted on the dashboard" classname="integration/consistency.spec.ts" time="6.125">
+</testcase>
+<testcase name="UI, API and database agree › server-side validation errors appear on the right form field" classname="integration/consistency.spec.ts" time="0.954">
+</testcase>
+<testcase name="UI, API and database agree › opening a bug that does not exist shows a not-found state, not a crash" classname="integration/consistency.spec.ts" time="2.101">
+</testcase>
+</testsuite>
+<testsuite name="integration/lifecycle.spec.ts" timestamp="2026-11-25T04:37:52.227Z" hostname="integration" tests="2" failures="0" skipped="0" time="18.497" errors="0">
+<testcase name="Cross-role bug lifecycle › a bug travels from report to verified fix through tester, PM and developer" classname="integration/lifecycle.spec.ts" time="15.316">
+</testcase>
+<testcase name="Cross-role bug lifecycle › a developer who is not the assignee is offered no workflow actions" classname="integration/lifecycle.spec.ts" time="3.181">
+</testcase>
+</testsuite>
+<testsuite name="integration/session.spec.ts" timestamp="2026-11-25T04:37:52.227Z" hostname="integration" tests="7" failures="0" skipped="0" time="25.728" errors="0">
+<testcase name="Session handling across frontend and backend › expired access token: many failing requests trigger exactly one refresh and all are retried" classname="integration/session.spec.ts" time="2.604">
+</testcase>
+<testcase name="Session handling across frontend and backend › a rate-limited session restore keeps the session for the next attempt (regression P5-1)" classname="integration/session.spec.ts" time="3.218">
+</testcase>
+<testcase name="Session handling across frontend and backend › a deactivated user is signed out on their next action and returns to the same page after sign-in" classname="integration/session.spec.ts" time="3.133">
+</testcase>
+<testcase name="Session handling across frontend and backend › opening a deep link while signed out returns there after sign-in (regression P6-1)" classname="integration/session.spec.ts" time="1.702">
+</testcase>
+<testcase name="Session handling across frontend and backend › signing out revokes the refresh token on the server" classname="integration/session.spec.ts" time="2.612">
+</testcase>
+<testcase name="Session handling across frontend and backend › backend outage shows an actionable error and the page recovers when the API is back" classname="integration/session.spec.ts" time="5.5">
+</testcase>
+<testcase name="Session handling across frontend and backend › a new account starts as tester and gains manager access as soon as an admin promotes it" classname="integration/session.spec.ts" time="6.959">
+</testcase>
+</testsuite>
+<testsuite name="prod-build/cross-origin.spec.ts" timestamp="2026-11-25T04:37:52.227Z" hostname="prod-build" tests="4" failures="0" skipped="0" time="6.24" errors="0">
+<testcase name="Production build against a separate API origin › signs in through the form and loads data cross-origin with CORS" classname="prod-build/cross-origin.spec.ts" time="1.442">
+</testcase>
+<testcase name="Production build against a separate API origin › deep links survive a full page reload (SPA fallback + session restore)" classname="prod-build/cross-origin.spec.ts" time="2.575">
+</testcase>
+<testcase name="Production build against a separate API origin › attachment download works across origins with the bearer token" classname="prod-build/cross-origin.spec.ts" time="2.076">
+</testcase>
+<testcase name="Production build against a separate API origin › the API refuses cross-origin access to origins that are not allow-listed" classname="prod-build/cross-origin.spec.ts" time="0.147">
+</testcase>
+</testsuite>
+</testsuites>

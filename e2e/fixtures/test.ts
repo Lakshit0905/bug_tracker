@@ -1,6 +1,6 @@
 import { test as base, expect, type Page } from '@playwright/test'
 import type { Account } from '../data/users'
-import { AppShell, BugDetailPage, BugFormPage, BugListPage, DashboardPage, LoginPage, NotificationsPage, UsersPage } from '../pages'
+import { AITriagePage, AppShell, BugAIPanel, BugDetailPage, BugFormPage, BugListPage, DashboardPage, LoginPage, NotificationsPage, UsersPage } from '../pages'
 import { Api } from './api'
 
 interface Pages {
@@ -12,6 +12,8 @@ interface Pages {
   bugDetail: BugDetailPage
   notifications: NotificationsPage
   users: UsersPage
+  bugAI: BugAIPanel
+  aiPage: AITriagePage
 }
 
 /**
@@ -42,6 +44,8 @@ function pagesFor(page: Page): Pages {
     bugDetail: new BugDetailPage(page),
     notifications: new NotificationsPage(page),
     users: new UsersPage(page),
+    bugAI: new BugAIPanel(page),
+    aiPage: new AITriagePage(page),
   }
 }
 
@@ -71,6 +75,8 @@ export const test = base.extend<Pages & { health: Health; asUser: (account: Acco
   bugDetail: async ({ page }, use) => use(new BugDetailPage(page)),
   notifications: async ({ page }, use) => use(new NotificationsPage(page)),
   users: async ({ page }, use) => use(new UsersPage(page)),
+  bugAI: async ({ page }, use) => use(new BugAIPanel(page)),
+  aiPage: async ({ page }, use) => use(new AITriagePage(page)),
   /** Open an extra browser context signed in as another user (for multi-user journeys). */
   asUser: async ({ browser, baseURL }, use) => {
     const contexts: Awaited<ReturnType<typeof browser.newContext>>[] = []

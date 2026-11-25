@@ -90,7 +90,13 @@ def list_bugs(
     response_model=BugOut,
     status_code=status.HTTP_201_CREATED,
     summary="Report a new bug (Tester, Project Manager)",
-    responses={**E401, **E403, **E422},
+    responses={
+        **E401,
+        403: {"description": "Not permitted for this role, or ai_analysis_id belongs to another user"},
+        404: {"description": "ai_analysis_id not found"},
+        409: {"description": "ai_analysis_id is already attached to a bug or is not a report analysis"},
+        **E422,
+    },
 )
 def create_bug(payload: BugCreate, user: CurrentUser, db: DB, response: Response) -> Bug:
     bug = BugService(db).create(user, payload)

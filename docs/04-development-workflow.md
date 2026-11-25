@@ -1,5 +1,7 @@
 # 04 — Development Workflow, Branching & Releases
 
+> Changes to any baselined item follow the formal procedure in [configuration-management/CHANGE_CONTROL.md](configuration-management/CHANGE_CONTROL.md); the change register is [configuration-management/change-register.md](configuration-management/change-register.md).
+
 ## Branching model (GitHub Flow + release tags)
 
 | Branch | Purpose |

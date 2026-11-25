@@ -30,7 +30,11 @@
 | P9-5 | Low | axe-core, dark theme | Inline link distinguishable by colour only (2.16:1) | Underlined |
 | P9-6 | Low | axe-core, full run | Success chip text 4.39:1 (< 4.5:1 AA) | `--success` token to 5.1:1 |
 
-Two test defects were also fixed (a page-object wait on an aborted request; an order-dependent duplicate assertion).
+Three test defects were also fixed: a page-object wait on an aborted request; an order-dependent duplicate assertion; and (found on the verification rerun, 2026-11-25) a race in the integration test *a deactivated user is signed out on their next action* — a dashboard request still in flight could receive the 401 and sign the user out before the test's click, detaching the link it was clicking. The app behaved correctly; the test now waits for the dashboard to finish loading so the click really is the next request (8/8 repeated runs, then a clean full run).
+
+## Verification rerun (2026-11-25)
+
+After an interrupted session the suite was rerun on the committed code: visual 6/6, E2E 227/228 (the race above), then after the test fix 228/228 with 46/46 API operations covered. `phase9-e2e-junit.xml` is from that final run.
 
 ## Observation for Phase 10
 

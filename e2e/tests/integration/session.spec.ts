@@ -51,6 +51,9 @@ test.describe('Session handling across frontend and backend', () => {
     const admin = await Api.login(USERS.admin)
     const samId = await admin.findUserId(USERS.tester2.email)
     await signInAs(page, USERS.tester2)
+    // The click below must be the user's *next* request. Let the dashboard's own requests finish first, otherwise
+    // one of them can get the 401 and sign the user out before the click (correct app behaviour, flaky test).
+    await page.waitForLoadState('networkidle')
 
     await admin.send('patch', `users/${samId}/status`, { is_active: false })
     await page.getByTestId('nav-notifications').click()

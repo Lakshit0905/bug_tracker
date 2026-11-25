@@ -1,5 +1,11 @@
 import type {
   ActivityItem,
+  AIAnalysis,
+  AIAnalysisLogItem,
+  AIDecision,
+  AIDraft,
+  AIStats,
+  AIStatusInfo,
   AllowedTransition,
   Attachment,
   Bug,
@@ -130,4 +136,25 @@ export const dashboardApi = {
   activity: (limit = 12) => request<ActivityItem[]>('/dashboard/activity', { query: { limit } }),
   workload: () => request<DeveloperWorkload[]>('/dashboard/workload'),
   reports: () => request<ReportOverview>('/dashboard/reports'),
+}
+
+// ------------------------------------------------------------------ AI (v2.0)
+// Every call goes through our API: the browser never talks to an AI vendor and never holds a key.
+
+type Target = { draft: AIDraft } | { bug_id: number }
+
+export const aiApi = {
+  status: () => request<AIStatusInfo>('/ai/status'),
+  analyze: (draft: AIDraft, signal?: AbortSignal) => request<AIAnalysis>('/ai/analyze', { method: 'POST', body: draft, signal }),
+  recommendations: (target: Target) => request<AIAnalysis>('/ai/recommendations', { method: 'POST', body: target }),
+  duplicates: (target: Target) => request<AIAnalysis>('/ai/duplicates', { method: 'POST', body: target }),
+  summarize: (target: Target) => request<AIAnalysis>('/ai/summarize', { method: 'POST', body: target }),
+  openedDuplicate: (analysisId: number, duplicate_bug_id: number) =>
+    request<AIDecision>(`/ai/analyses/${analysisId}/decisions`, {
+      method: 'POST',
+      body: { field: 'DUPLICATE', action: 'OPENED_EXISTING', duplicate_bug_id },
+    }),
+  analyses: (params: { bug_id?: number; page?: number; page_size?: number }) =>
+    request<Page<AIAnalysisLogItem>>('/ai/analyses', { query: { ...params } }),
+  stats: () => request<AIStats>('/ai/stats'),
 }

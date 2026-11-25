@@ -12,7 +12,7 @@ import { Button } from '../ui/Button'
 import { Alert, Dialog, EmptyState, Skeleton, useToast } from '../ui/Feedback'
 import { TextArea, controlClass } from '../ui/Field'
 
-function useInvalidateBug(bugId: number) {
+export function useInvalidateBug(bugId: number) {
   const qc = useQueryClient()
   return () => {
     qc.invalidateQueries({ queryKey: qk.bug(bugId) })

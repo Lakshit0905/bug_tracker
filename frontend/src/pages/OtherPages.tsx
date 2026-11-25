@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Bell, CheckCheck, Copy, ListChecks, Sparkles, Tags, Users as UsersIcon, Gauge, FileSearch } from 'lucide-react'
+import { Bell, CheckCheck, ListChecks, Users as UsersIcon } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { ApiError } from '../api/client'
@@ -8,7 +8,7 @@ import { MeterList, StackedBars } from '../components/charts/Charts'
 import { PageHeader } from '../components/layout/AppShell'
 import { RequireCapability } from '../components/layout/Guards'
 import { Avatar, RoleBadge, SeverityMeter } from '../components/ui/Badges'
-import { Button, ButtonLink } from '../components/ui/Button'
+import { Button } from '../components/ui/Button'
 import { Alert, ConfirmDialog, EmptyState, ErrorState, Pagination, Panel, Skeleton, useToast } from '../components/ui/Feedback'
 import { SelectField, TextField, controlClass } from '../components/ui/Field'
 import { useAuth, useCurrentUser } from '../context/AuthContext'
@@ -16,39 +16,6 @@ import { useTheme, type ThemePref } from '../context/ThemeContext'
 import { qk, useNotifications, useReports, useUsers, useWorkload } from '../hooks/queries'
 import { CATEGORY_LABEL, LEVEL_LABEL, ROLE_LABEL, SEVERITY_VAR, dateTime, percent, timeAgo } from '../lib/format'
 import { LEVELS, ROLES, type Notification, type Role, type User } from '../types/api'
-
-// ================================================================== AI triage (arrives in v2.0)
-
-export function AIAnalysisPage() {
-  const planned = [
-    { icon: Tags, title: 'Category suggestion', text: 'Proposes UI, API, database, security and other categories from the report text.' },
-    { icon: Copy, title: 'Duplicate check', text: 'Lists similar existing bugs with a similarity score before you submit.' },
-    { icon: Gauge, title: 'Priority and severity advice', text: 'Recommends levels with a short explanation and a confidence score.' },
-    { icon: FileSearch, title: 'Summary', text: 'Condenses long descriptions and highlights error messages, versions and endpoints.' },
-    { icon: UsersIcon, title: 'Developer suggestion', text: 'Ranks developers by past work in the same category and current workload.' },
-  ]
-  return (
-    <RequireCapability capability="bug:create">
-      <PageHeader title="AI triage" description="Suggestions to speed up reporting. You always make the final decision." />
-      <Panel>
-        <EmptyState icon={<Sparkles className="size-7" />} title="AI-assisted triage arrives in version 2.0" action={<ButtonLink to="/bugs/new" variant="primary">Report a bug manually</ButtonLink>}>
-          Version 1.0 is the manual workflow. When the AI service is switched on, these suggestions appear while you report a bug, and every one can be accepted or overridden.
-        </EmptyState>
-        <ul className="mx-auto grid max-w-3xl gap-x-8 gap-y-4 border-t border-line pt-6 sm:grid-cols-2">
-          {planned.map(({ icon: Icon, title, text }) => (
-            <li key={title} className="flex gap-3">
-              <Icon className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden />
-              <div>
-                <p className="text-sm font-medium">{title}</p>
-                <p className="text-[13px] text-ink-2">{text}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </Panel>
-    </RequireCapability>
-  )
-}
 
 // ================================================================== notifications
 

@@ -12,7 +12,7 @@ const BugCreatePage = lazy(() => bugPages().then((m) => ({ default: m.BugCreateP
 const BugDetailPage = lazy(() => bugPages().then((m) => ({ default: m.BugDetailPage })))
 const BugEditPage = lazy(() => bugPages().then((m) => ({ default: m.BugEditPage })))
 const otherPages = () => import('./pages/OtherPages')
-const AIAnalysisPage = lazy(() => otherPages().then((m) => ({ default: m.AIAnalysisPage })))
+const AIAnalysisPage = lazy(() => import('./pages/AIPage').then((m) => ({ default: m.AIAnalysisPage })))
 const NotificationsPage = lazy(() => otherPages().then((m) => ({ default: m.NotificationsPage })))
 const UsersPage = lazy(() => otherPages().then((m) => ({ default: m.UsersPage })))
 const ReportsPage = lazy(() => otherPages().then((m) => ({ default: m.ReportsPage })))
@@ -32,7 +32,7 @@ export default function App() {
           <Route path="bugs/new" element={<RequireCapability capability="bug:create"><BugCreatePage /></RequireCapability>} />
           <Route path="bugs/:id" element={<BugDetailPage />} />
           <Route path="bugs/:id/edit" element={<BugEditPage />} />
-          <Route path="ai" element={<RequireCapability capability="bug:create"><AIAnalysisPage /></RequireCapability>} />
+          <Route path="ai" element={<AIAnalysisPage />} />
           <Route path="notifications" element={<NotificationsPage />} />
           <Route path="users" element={<RequireCapability capability="users:manage"><UsersPage /></RequireCapability>} />
           <Route path="reports" element={<RequireCapability capability="reports:view"><ReportsPage /></RequireCapability>} />

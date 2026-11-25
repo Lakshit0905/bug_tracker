@@ -58,7 +58,7 @@ test.describe('Role-based access in the UI', () => {
     tester: ['dashboard', 'bugs', 'ai-triage', 'notifications'],
     dev: ['dashboard', 'bugs', 'notifications'],
     pm: ['dashboard', 'bugs', 'ai-triage', 'notifications', 'reports'],
-    admin: ['dashboard', 'bugs', 'notifications', 'reports', 'users'],
+    admin: ['dashboard', 'bugs', 'ai-triage', 'notifications', 'reports', 'users'], // v2.0: admins read the AI log
   }
   const ALL = ['dashboard', 'bugs', 'ai-triage', 'notifications', 'reports', 'users']
 

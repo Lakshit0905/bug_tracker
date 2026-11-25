@@ -31,6 +31,7 @@ def create_app() -> FastAPI:
             {"name": "bugs", "description": "Bugs, lifecycle, assignment, comments, history, attachments"},
             {"name": "notifications", "description": "In-app notifications"},
             {"name": "dashboard", "description": "Statistics, trends, workload, activity and reports"},
+            {"name": "ai", "description": "AI decision support: suggestions, duplicates, summaries, decisions log"},
             {"name": "health", "description": "Liveness and readiness probes"},
         ],
     )

@@ -4,7 +4,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field, field_validator, model_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
@@ -24,7 +24,7 @@ class Settings(BaseSettings):
 
     # Application
     app_name: str = "BugTrackr API"
-    app_version: str = "1.0.0"
+    app_version: str = "2.0.0-dev"
     app_env: Literal["development", "test", "production"] = "development"
     log_level: str = "INFO"
     cors_origins: str = "http://localhost:5173,http://localhost:4173,http://localhost:8080"
@@ -53,6 +53,17 @@ class Settings(BaseSettings):
     admin_email: str | None = None
     admin_password: str | None = None
     admin_full_name: str = "System Administrator"
+
+    # AI decision support (v2.0). The API key lives only here (server side) and is never returned by any endpoint.
+    ai_provider: Literal["openai", "heuristic", "disabled"] = "heuristic"
+    openai_api_key: SecretStr | None = None
+    openai_model: str = "gpt-4o-mini"
+    openai_base_url: str = "https://api.openai.com/v1"  # any OpenAI-compatible endpoint (Azure, Ollama, vLLM…)
+    ai_timeout_seconds: float = Field(default=15.0, gt=0, le=120)
+    ai_duplicate_threshold: float = Field(
+        default=0.45, ge=0, le=1
+    )  # provisional; calibrated on labelled data in Phase 10
+    ai_min_confidence: float = Field(default=0.4, ge=0, le=1)  # below this a suggestion is marked low-confidence
 
     # Attachments
     upload_dir: str = "./uploads"

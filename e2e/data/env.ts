@@ -31,5 +31,8 @@ export const E2E = {
     ADMIN_EMAIL: 'admin@bugtrackr.dev',
     ADMIN_PASSWORD: 'Admin12345',
     ADMIN_FULL_NAME: 'Ada Admin',
+    // v2.0: pin the deterministic provider so results never depend on a developer's .env or a network service.
+    AI_PROVIDER: 'heuristic',
+    AI_DUPLICATE_THRESHOLD: '0.45',
   } as Record<string, string>,
 }

@@ -37,3 +37,26 @@ def test_demo_seed_refuses_to_run_twice(db_session: Session):
     seed(db_session, reset=False)
     with pytest.raises(RuntimeError, match="already exist"):
         seed(db_session, reset=False)
+
+
+def test_demo_seed_reset_works_with_ai_tables_present(db_session: Session):
+    """Regression (P9-2): --reset failed once ai_analyses referenced bugs."""
+    from app.models import AIAnalysis
+    from tests.factories import make_user
+
+    seed(db_session, reset=False)
+    user = make_user(db_session)
+    db_session.add(
+        AIAnalysis(
+            kind="ANALYZE",
+            requested_by_id=user.id,
+            bug_id=db_session.execute(select(Bug.id).limit(1)).scalar_one(),
+            provider="heuristic",
+            status="SUCCESS",
+            input={},
+            latency_ms=1,
+        )
+    )
+    db_session.flush()
+    assert seed(db_session, reset=True) == len(BUGS)
+    assert db_session.execute(select(func.count()).select_from(AIAnalysis)).scalar_one() == 0

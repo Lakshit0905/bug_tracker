@@ -22,10 +22,11 @@ for (const theme of ['light', 'dark'] as const) {
       await expect(page).toHaveScreenshot(`register-errors-${theme}.png`)
     })
 
-    test('AI triage (v2.0 introduction) and not-found page', async ({ page }) => {
+    test('report form with AI assist (idle) and not-found page', async ({ page }) => {
       await signInAs(page, USERS.tester)
-      await page.goto('/ai')
-      await expect(page.locator('main')).toHaveScreenshot(`ai-intro-${theme}.png`)
+      await page.goto('/bugs/new')
+      await expect(page.getByTestId('ai-assistant')).toHaveAttribute('data-state', 'idle')
+      await expect(page.locator('main')).toHaveScreenshot(`report-ai-idle-${theme}.png`)
       await page.goto('/no-such-page')
       await expect(page.locator('main')).toHaveScreenshot(`not-found-${theme}.png`)
     })

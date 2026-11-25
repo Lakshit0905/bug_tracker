@@ -12,7 +12,8 @@ from datetime import UTC, datetime
 
 from sqlalchemy.orm import Session
 
-from app.core.enums import BugStatus, HistoryAction, NotificationType, RoleName
+from app.ai import decisions as ai_decisions
+from app.core.enums import AIField, BugStatus, HistoryAction, NotificationType, RoleName
 from app.core.exceptions import ConflictError, DomainValidationError, NotFoundError, PermissionDeniedError
 from app.models import Bug, BugComment, BugHistory, User
 from app.repositories.bug_repository import BugFilters, BugRepository
@@ -93,9 +94,13 @@ class BugService:
         if data.priority is not None and not has_capability(actor.role_name, Capability.BUG_SET_PRIORITY):
             raise PermissionDeniedError("Only project managers can set priority", code="PRIORITY_NOT_PERMITTED")
 
-        values = data.model_dump(exclude={"priority"})
+        analysis = ai_decisions.prepare_creation(self.db, actor, data.ai_analysis_id) if data.ai_analysis_id else None
+        values = data.model_dump(exclude={"priority", "ai_analysis_id"})
         bug = self.bugs.add(Bug(**values, priority=data.priority or "MEDIUM", reporter_id=actor.id))
         self.history.record(bug, actor, HistoryAction.CREATED, new=bug.key)
+        # Same transaction: no bug without its decisions, and no decisions without the bug.
+        if analysis is not None:
+            ai_decisions.record_creation(self.db, actor, analysis, bug)
         self.db.commit()
         logger.info("bug created", extra={"bug_id": bug.id, "actor_id": actor.id})
         return self.get(bug.id)
@@ -141,6 +146,7 @@ class BugService:
                 bug, actor, HistoryAction.PRIORITY_CHANGED, field="priority", old=bug.priority, new=priority
             )
             bug.priority = priority
+            ai_decisions.record_followup(self.db, actor, bug, AIField.PRIORITY, str(priority))
             self.db.commit()
         return self.get(bug_id)
 
@@ -178,6 +184,8 @@ class BugService:
                 bug=bug,
                 message=f"{actor.full_name} assigned {bug.key} to you: {bug.title}",
             )
+        if new_assignee:
+            ai_decisions.record_followup(self.db, actor, bug, AIField.ASSIGNEE, str(new_assignee.id))
         if old_assignee:
             self.notifier.notify(
                 [old_assignee.id],

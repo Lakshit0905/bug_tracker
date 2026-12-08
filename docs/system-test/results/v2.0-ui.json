@@ -1,0 +1,195 @@
+{
+  "version": "v2.0",
+  "web": "http://localhost:5173",
+  "executed_at": "2026-12-08T03:30:36.021Z",
+  "procedures": [
+    {
+      "id": "SYS-UI-01",
+      "title": "Wrong password keeps the user on the sign-in page and shows an error",
+      "requirement": "FR-AUTH-2",
+      "status": "PASS",
+      "seconds": 9.596,
+      "steps": [
+        {
+          "n": 1,
+          "action": "Open /login, enter the tester email and a wrong password, submit",
+          "expected": "URL stays /login; an alert with an error message is shown",
+          "actual": "path /login; alert: \"Invalid email or password\"",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "SYS-UI-02",
+      "title": "Sign-in button stays disabled until both fields are filled",
+      "requirement": "FR-AUTH-2 (form validation)",
+      "status": "PASS",
+      "seconds": 1.078,
+      "steps": [
+        {
+          "n": 1,
+          "action": "Open /login with empty fields, fill only the email, then fill the password",
+          "expected": "button disabled initially and after email only; enabled after both fields",
+          "actual": "disabled: initial=true, email only=true, both=false",
+          "passed": true
+        },
+        {
+          "n": 2,
+          "action": "Press Enter in the password field",
+          "expected": "the form submits and the user reaches the dashboard",
+          "actual": "path /",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "SYS-UI-03",
+      "title": "A tester sees the Report bug action; a developer does not",
+      "requirement": "FR-BUG-1, §3 (Create bug)",
+      "status": "PASS",
+      "seconds": 18.465,
+      "steps": [
+        {
+          "n": 1,
+          "action": "Sign in as a tester and count the Report bug action",
+          "expected": "exactly one Report bug action visible",
+          "actual": "report-bug count=1",
+          "passed": true
+        },
+        {
+          "n": 2,
+          "action": "Sign out by clearing the session, sign in as a developer, count the Report bug action",
+          "expected": "no Report bug action",
+          "actual": "report-bug count=0",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "SYS-UI-04",
+      "title": "Navigation shows only the areas each role may use",
+      "requirement": "§3 permission matrix",
+      "status": "PASS",
+      "seconds": 18.857,
+      "steps": [
+        {
+          "n": 1,
+          "action": "Sign in as a developer and read the navigation labels",
+          "expected": "no Users; no Reports",
+          "actual": "nav: Dashboard | Bugs | Notifications",
+          "passed": true
+        },
+        {
+          "n": 2,
+          "action": "Sign in as a project manager and read the navigation labels",
+          "expected": "Reports is listed",
+          "actual": "nav: Dashboard | Bugs | AI triage | Notifications | 3 | Reports",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "SYS-UI-05",
+      "title": "Stored script in a bug title is shown as text and never executed",
+      "requirement": "NFR security (output encoding, OWASP XSS)",
+      "status": "PASS",
+      "seconds": 10.205,
+      "steps": [
+        {
+          "n": 1,
+          "action": "Create a bug whose title contains an image tag with an error handler, then open it as a tester",
+          "expected": "no dialog or global flag set by the payload; the markup is visible as literal text",
+          "actual": "dialogs=0; payload executed=false; literal text shown=true",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "SYS-UI-06",
+      "title": "A search with no matches shows an empty state and a way to clear filters",
+      "requirement": "FR-SRCH-1; NFR usability (empty states)",
+      "status": "PASS",
+      "seconds": 9.341,
+      "steps": [
+        {
+          "n": 1,
+          "action": "Sign in as a tester, open /bugs with a keyword that matches nothing",
+          "expected": "empty-state title \"No bugs match these filters\" and at least one \"Clear filters\" action",
+          "actual": "empty title shown=true; \"Clear filters\" buttons=2",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "SYS-UI-07",
+      "title": "A signed-out visitor is sent to sign-in and returns to the page they asked for",
+      "requirement": "FR-AUTH-5, deep-link handling",
+      "status": "PASS",
+      "seconds": 0.84,
+      "steps": [
+        {
+          "n": 1,
+          "action": "Open /bugs in a new browser context with no session",
+          "expected": "redirected to /login",
+          "actual": "path /login",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "SYS-UI-08",
+      "title": "A failed list request shows a recoverable error with Retry",
+      "requirement": "NFR reliability (error states)",
+      "status": "PASS",
+      "seconds": 12.879,
+      "steps": [
+        {
+          "n": 1,
+          "action": "Sign in, then block the bug-list API call and open /bugs",
+          "expected": "an alert with the error state is shown, not a blank page",
+          "actual": "alert shown=true",
+          "passed": true
+        },
+        {
+          "n": 2,
+          "action": "Restore the API and press Retry",
+          "expected": "the list loads (a bug table or rows are visible)",
+          "actual": "table rows including header=21",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "SYS-UI-09",
+      "title": "Bug list has no horizontal scrolling on a 360 px phone",
+      "requirement": "NFR usability (responsive ≥ 360 px)",
+      "status": "PASS",
+      "seconds": 9.231,
+      "steps": [
+        {
+          "n": 1,
+          "action": "Set the viewport to 360 × 740, sign in, open /bugs and measure page width",
+          "expected": "document scroll width does not exceed the viewport width",
+          "actual": "scrollWidth=360px, viewport=360px",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "SYS-UI-10",
+      "title": "The session survives a page reload",
+      "requirement": "FR-AUTH-2 (refresh token)",
+      "status": "PASS",
+      "seconds": 9.263,
+      "steps": [
+        {
+          "n": 1,
+          "action": "Sign in, reload the dashboard",
+          "expected": "still signed in; the dashboard is shown, not /login",
+          "actual": "path after reload /",
+          "passed": true
+        }
+      ]
+    }
+  ]
+}

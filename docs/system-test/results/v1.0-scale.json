@@ -1,0 +1,23 @@
+{
+  "version": "v1.0",
+  "api": "http://localhost:8001",
+  "executed_at": "2026-12-07 22:18:08 EST",
+  "procedures": [
+    {
+      "id": "SYS-V1-PERF-01",
+      "title": "Bug list p95 latency under 300 ms",
+      "requirement": "NFR performance",
+      "status": "PASS",
+      "seconds": 0.44,
+      "steps": [
+        {
+          "n": 1,
+          "action": "Send 20 filtered, sorted list requests and take the 95th percentile",
+          "expected": "p95 < 300 ms",
+          "actual": "p95 = 30 ms over 20 requests on 10038 bugs",
+          "passed": true
+        }
+      ]
+    }
+  ]
+}

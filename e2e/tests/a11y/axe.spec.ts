@@ -14,6 +14,11 @@ async function scan(page: Page, label: string) {
   const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
   const blocking = results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
   const summary = blocking.map((v) => `${v.id} [${v.impact}] ×${v.nodes.length}: ${v.help}\n    e.g. ${v.nodes[0]?.target.join(' ')} — ${v.nodes[0]?.failureSummary?.split('\n').slice(1, 2).join(' ').trim()}`)
+  if (blocking.length) {
+    // Full node list + HTML for diagnosis; the assertion message only shows the first node per rule.
+    await test.info().attach(`axe-${label}.json`, { body: JSON.stringify(blocking, null, 2), contentType: 'application/json' })
+    await test.info().attach(`axe-${label}.png`, { body: await page.screenshot({ fullPage: true }), contentType: 'image/png' })
+  }
   expect(summary, `${label}: serious/critical accessibility violations`).toEqual([])
 }
 
@@ -36,6 +41,8 @@ for (const theme of ['light', 'dark'] as const) {
       await scan(page, 'bug list')
       await page.goto('/reports')
       await scan(page, 'reports')
+      await page.goto('/ai')
+      await scan(page, 'AI triage page')
     })
 
     test('bug details, report form and notifications (tester)', async ({ page }) => {
@@ -49,6 +56,16 @@ for (const theme of ['light', 'dark'] as const) {
       await page.goto('/bugs/new')
       await page.getByTestId('submit-bug').click()
       await scan(page, 'report form with errors')
+      await page.getByTestId('field-title').fill('Login fails with 401 after reset')
+      await page.getByTestId('field-description').fill('Signing in after a password reset returns 401 Unauthorized.')
+      await page.getByTestId('ai-run').click()
+      await expect(page.getByTestId('ai-suggestion-category')).toBeVisible()
+      await page.getByTestId('field-title').fill('Login fails with 401 after password reset') // include the out-of-date state
+      await scan(page, 'report form with AI suggestions')
+      await page.goto(`/bugs/${bug.id}`)
+      await page.getByTestId('ai-summarize').click()
+      await expect(page.getByTestId('ai-summary')).toBeVisible()
+      await scan(page, 'bug detail with AI summary')
       await page.goto('/notifications')
       await scan(page, 'notifications')
       await page.goto('/profile')

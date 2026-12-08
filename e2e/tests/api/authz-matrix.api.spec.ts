@@ -25,6 +25,7 @@ test.beforeAll(async () => {
 })
 test.afterAll(async () => Promise.all(Object.values(clients).map((c) => c.dispose())))
 
+const aiDraft = { title: 'Matrix AI draft', description: 'Login page returns 401 for valid users.' }
 const newBug = () => ({ title: uniqueTitle('Matrix bug'), description: 'Created by the authorization matrix.', severity: 'LOW', category: 'UI', steps_to_reproduce: 'x', expected_result: 'y', actual_result: 'z' })
 
 interface Cell {
@@ -47,6 +48,15 @@ const MATRIX: Cell[] = [
   { name: 'user admin: search', allowed: ['admin'], call: (c) => c.call('GET', '/users') },
   { name: 'user admin: view user', allowed: ['admin'], call: (c) => c.call('GET', '/users/{user_id}', { path: { user_id: clients.tester.userId! } }) },
   { name: 'user admin: change role', allowed: ['admin'], call: (c) => c.call('PATCH', '/users/{user_id}/role', { path: { user_id: clients.tester.userId! }, json: { role: 'TESTER' } }) },
+  // v2.0 AI: suggestions for reporting are for roles that report; reading help is for everyone; triage for PMs.
+  { name: 'AI status', allowed: ['tester', 'dev', 'pm', 'admin'], call: (c) => c.call('GET', '/ai/status') },
+  { name: 'AI analyze draft', allowed: ['tester', 'pm'], call: (c) => c.call('POST', '/ai/analyze', { json: aiDraft }) },
+  { name: 'AI categorize draft', allowed: ['tester', 'pm'], call: (c) => c.call('POST', '/ai/categorize', { json: aiDraft }) },
+  { name: 'AI recommendations', allowed: ['tester', 'pm'], call: (c) => c.call('POST', '/ai/recommendations', { json: { bug_id: bugId } }) },
+  { name: 'AI duplicates', allowed: ['tester', 'dev', 'pm', 'admin'], call: (c) => c.call('POST', '/ai/duplicates', { json: { bug_id: bugId } }) },
+  { name: 'AI summarize', allowed: ['tester', 'dev', 'pm', 'admin'], call: (c) => c.call('POST', '/ai/summarize', { json: { bug_id: bugId } }) },
+  { name: 'AI analysis log', allowed: ['tester', 'pm', 'admin'], call: (c) => c.call('GET', '/ai/analyses') },
+  { name: 'AI stats', allowed: ['tester', 'pm', 'admin'], call: (c) => c.call('GET', '/ai/stats') },
   { name: 'user admin: change status', allowed: ['admin'], call: (c) => c.call('PATCH', '/users/{user_id}/status', { path: { user_id: clients.tester.userId! }, json: { is_active: true } }) },
 ]
 

@@ -183,7 +183,12 @@ def spread_timeline(db: Session, bug: Bug, days_ago: int, rng: random.Random) ->
 
 def seed(db: Session, *, reset: bool) -> int:
     if reset:
-        db.execute(text("TRUNCATE notifications, bug_attachments, bug_comments, bug_history, bugs RESTART IDENTITY"))
+        db.execute(
+            text(
+                "TRUNCATE ai_decisions, ai_analyses, notifications, bug_attachments, bug_comments, bug_history, bugs"
+                " RESTART IDENTITY"
+            )
+        )
         db.commit()
     elif db.execute(select(func.count()).select_from(Bug)).scalar_one():
         raise RuntimeError("Bugs already exist. Re-run with --reset to wipe and reseed.")

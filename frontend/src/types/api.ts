@@ -112,6 +112,8 @@ export interface BugInput {
   steps_to_reproduce: string
   expected_result: string
   actual_result: string
+  /** v2.0: links the AI analysis the reporter saw, so accepted/overridden suggestions are logged. */
+  ai_analysis_id?: number
 }
 
 export interface AllowedTransition {
@@ -235,4 +237,112 @@ export interface ValidationDetail {
   loc: (string | number)[]
   msg: string
   type: string
+}
+
+// ------------------------------------------------------------------ AI (v2.0) — mirrors backend/app/schemas/ai.py
+
+export type AIKind = 'ANALYZE' | 'CATEGORIZE' | 'RECOMMEND' | 'DUPLICATES' | 'SUMMARIZE'
+export type AIStatus = 'SUCCESS' | 'PARTIAL' | 'TIMEOUT' | 'FAILED' | 'DISABLED'
+export type AIField = 'CATEGORY' | 'SEVERITY' | 'PRIORITY' | 'DUPLICATE' | 'ASSIGNEE'
+
+export interface AIDraft {
+  title: string
+  description: string
+  steps_to_reproduce?: string
+  expected_result?: string
+  actual_result?: string
+  environment?: string
+}
+
+export interface AISuggestion<V extends string = string> {
+  value: V
+  confidence: number
+  explanation: string
+  low_confidence: boolean
+  adjusted_by_rule: string | null
+}
+
+export interface AIDuplicate {
+  bug_id: number
+  key: string
+  title: string
+  status: BugStatus
+  similarity: number
+}
+
+export interface AIDeveloper {
+  developer_id: number
+  full_name: string
+  score: number
+  active_bugs: number
+  reasons: string[]
+}
+
+export interface AIAnalysis {
+  analysis_id: number
+  kind: AIKind
+  provider: string
+  model: string | null
+  status: AIStatus
+  available: boolean
+  message: string | null
+  latency_ms: number
+  category: AISuggestion<Category> | null
+  severity: AISuggestion<Severity> | null
+  priority: AISuggestion<Priority> | null
+  summary: string | null
+  key_facts: string[]
+  duplicates: AIDuplicate[]
+  likely_duplicate: boolean
+  duplicate_threshold: number
+  developers: AIDeveloper[]
+  warnings: string[]
+}
+
+export interface AIStatusInfo {
+  provider: string
+  model: string | null
+  available: boolean
+  timeout_seconds: number
+  duplicate_threshold: number
+  min_confidence: number
+}
+
+export interface AIDecision {
+  field: AIField
+  suggested_value: string
+  final_value: string
+  accepted: boolean
+  confidence: number | null
+  created_at: string
+}
+
+export interface AIAnalysisLogItem {
+  id: number
+  kind: AIKind
+  provider: string
+  model: string | null
+  status: AIStatus
+  latency_ms: number
+  created_at: string
+  requested_by: string
+  bug_id: number | null
+  bug_key: string | null
+  decisions: AIDecision[]
+}
+
+export interface AIFieldStats {
+  field: AIField
+  decisions: number
+  accepted: number
+  acceptance_rate: number | null
+  avg_confidence_accepted: number | null
+  avg_confidence_overridden: number | null
+}
+
+export interface AIStats {
+  analyses: number
+  by_status: Partial<Record<AIStatus, number>>
+  avg_latency_ms: number | null
+  fields: AIFieldStats[]
 }

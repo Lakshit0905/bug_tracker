@@ -36,3 +36,5 @@ known-first-party = ["app", "tests"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "S105", "S106"]
+"app/ai/providers/heuristic.py" = ["E501"]  # keyword lexicon tables read best one category per line
+"app/ai/text.py" = ["E501"]  # regex table

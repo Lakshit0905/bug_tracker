@@ -33,6 +33,9 @@ class BugCreate(BaseModel):
     steps_to_reproduce: LongText
     expected_result: LongText
     actual_result: LongText
+    ai_analysis_id: int | None = Field(
+        default=None, ge=1, description="Analysis whose suggestions were shown; links decisions"
+    )
 
 
 class BugUpdate(BaseModel):

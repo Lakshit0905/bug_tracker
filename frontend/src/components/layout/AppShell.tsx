@@ -29,7 +29,7 @@ interface NavItem {
   to: string
   label: string
   icon: typeof LayoutDashboard
-  needs?: Capability
+  needs?: Capability | Capability[]
   badge?: ReactNode
   end?: boolean
 }
@@ -54,7 +54,7 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const items: NavItem[] = [
     { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
     { to: '/bugs', label: 'Bugs', icon: BugIcon },
-    { to: '/ai', label: 'AI triage', icon: Sparkles, needs: 'bug:create', badge: <span className="text-[11px] text-ink-3">v2.0</span> },
+    { to: '/ai', label: 'AI triage', icon: Sparkles, needs: ['bug:create', 'reports:view'] },
     {
       to: '/notifications',
       label: 'Notifications',
@@ -72,7 +72,7 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <nav aria-label="Main" className="flex flex-col gap-0.5">
       {items
-        .filter((i) => !i.needs || can(i.needs))
+        .filter((i) => !i.needs || (Array.isArray(i.needs) ? i.needs : [i.needs]).some(can))
         .map(({ to, label, icon: Icon, badge, end }) => (
           <NavLink
             key={to}

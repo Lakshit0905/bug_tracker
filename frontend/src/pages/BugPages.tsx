@@ -1,10 +1,13 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Bug as BugIcon, Pencil } from 'lucide-react'
-import { useMemo, type ReactNode } from 'react'
+import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
-import { bugsApi, type BugSearch, type SortField } from '../api/endpoints'
+import { aiApi, bugsApi, type BugSearch, type SortField } from '../api/endpoints'
+import { draftFingerprint } from '../components/ai/AIParts'
+import { AI_FALLBACK_MESSAGE, ReportAssistant, type AssistantState } from '../components/ai/ReportAssistant'
+import { BugAIPanel } from '../components/ai/BugAIPanel'
 import { BugFilters, EMPTY_FILTERS, type FilterState } from '../components/bugs/BugFilters'
-import { BugForm, emptyBug, fromBug } from '../components/bugs/BugForm'
+import { BugForm, emptyBug, fromBug, type FormValues } from '../components/bugs/BugForm'
 import { BugTable } from '../components/bugs/BugTable'
 import { ActivityFeed, AssignControl, Attachments, PriorityControl, TransitionActions } from '../components/bugs/BugDetailParts'
 import { LifecyclePosition } from '../components/bugs/LifecycleRail'
@@ -12,10 +15,11 @@ import { RequireCapability } from '../components/layout/Guards'
 import { PageHeader } from '../components/layout/AppShell'
 import { PersonChip, SeverityMeter, StatusBadge } from '../components/ui/Badges'
 import { ButtonLink } from '../components/ui/Button'
-import { EmptyState, ErrorState, Pagination, Panel, Skeleton, useToast } from '../components/ui/Feedback'
+import { Button } from '../components/ui/Button'
+import { Dialog, EmptyState, ErrorState, Pagination, Panel, Skeleton, useToast } from '../components/ui/Feedback'
 import { useAuth, useCurrentUser } from '../context/AuthContext'
 import { qk, useBug, useBugs } from '../hooks/queries'
-import { CATEGORY_LABEL, dateTime, timeAgo } from '../lib/format'
+import { CATEGORY_LABEL, dateTime, percent, timeAgo } from '../lib/format'
 import type { Bug, BugInput, BugStatus, CurrentUser } from '../types/api'
 
 // ================================================================== list
@@ -131,15 +135,91 @@ export function BugCreatePage() {
   const navigate = useNavigate()
   const toast = useToast()
   const qc = useQueryClient()
+
+  // ---- AI assist (v2.0). The AI only ever suggests; the reporter's submitted values are what's saved.
+  const aiStatus = useQuery({ queryKey: ['ai', 'status'], queryFn: aiApi.status, staleTime: 60_000, retry: false })
+  const [values, setValues] = useState<FormValues>(emptyBug)
+  const [ai, setAi] = useState<AssistantState>({ kind: 'idle' })
+  const [duplicateAck, setDuplicateAck] = useState(false)
+  const [held, setHeld] = useState<BugInput | null>(null)
+  const inflight = useRef<AbortController | null>(null)
+  const onValuesChange = useCallback((v: FormValues) => setValues(v), [])
+
+  const analysis = ai.kind === 'ready' ? ai.analysis : null
+  const stale = ai.kind === 'ready' && draftFingerprint(values) !== ai.fingerprint
+  const canRun = values.title.trim().length >= 3 && values.description.trim().length >= 10
+
+  const runAI = async () => {
+    inflight.current?.abort()
+    const ctrl = new AbortController()
+    inflight.current = ctrl
+    const draft = {
+      title: values.title.trim(),
+      description: values.description.trim(),
+      steps_to_reproduce: values.steps_to_reproduce.trim(),
+      expected_result: values.expected_result.trim(),
+      actual_result: values.actual_result.trim(),
+      environment: values.environment.trim(),
+    }
+    const fingerprint = draftFingerprint(values)
+    setAi({ kind: 'loading' })
+    try {
+      const result = await aiApi.analyze(draft, ctrl.signal)
+      if (ctrl.signal.aborted) return
+      setDuplicateAck(false)
+      setAi(result.available ? { kind: 'ready', analysis: result, fingerprint } : { kind: 'unavailable', message: result.message ?? AI_FALLBACK_MESSAGE })
+    } catch (e) {
+      if (ctrl.signal.aborted) return
+      // Network errors, 5xx, rate limits: fall back to the manual form without blocking the reporter.
+      setAi({ kind: 'unavailable', message: AI_FALLBACK_MESSAGE })
+      console.warn('AI analysis failed', e)
+    }
+  }
+
   const create = useMutation({
     mutationFn: bugsApi.create,
     onSuccess: (bug) => {
       qc.invalidateQueries({ queryKey: ['bugs'] })
       qc.invalidateQueries({ queryKey: ['dashboard'] })
+      qc.invalidateQueries({ queryKey: ['ai'] })
       toast.success(`${bug.key} reported`)
       navigate(`/bugs/${bug.id}`)
     },
   })
+
+  const submit = async (v: BugInput) => {
+    const payload = analysis ? { ...v, ai_analysis_id: analysis.analysis_id } : v
+    if (analysis?.likely_duplicate && !duplicateAck) {
+      setHeld(payload) // ask first; the reporter chooses
+      return
+    }
+    await create.mutateAsync(payload)
+  }
+
+  const top = analysis?.duplicates[0]
+  const openExisting = async () => {
+    if (!analysis || !top) return
+    try {
+      await aiApi.openedDuplicate(analysis.analysis_id, top.bug_id)
+    } catch (e) {
+      console.warn('Could not record the duplicate decision', e) // never block navigation on logging
+    }
+    qc.invalidateQueries({ queryKey: ['ai'] })
+    setHeld(null)
+    navigate(`/bugs/${top.bug_id}`)
+  }
+  const createAnyway = async () => {
+    if (!held) return
+    setDuplicateAck(true)
+    try {
+      await create.mutateAsync(held)
+      setHeld(null)
+    } catch (e) {
+      setHeld(null)
+      toast.error(e)
+    }
+  }
+
   return (
     <RequireCapability capability="bug:create">
       <PageHeader title="Report a bug" description="Clear steps and expected behaviour get bugs fixed faster." />
@@ -148,9 +228,38 @@ export function BugCreatePage() {
         initial={emptyBug()}
         canSetPriority={can('bug:set_priority')}
         submitLabel="Report bug"
-        onSubmit={(v) => create.mutateAsync(v)}
+        onSubmit={submit}
         onCancel={() => navigate(-1)}
+        onValuesChange={onValuesChange}
+        assistant={<ReportAssistant status={aiStatus.data} state={ai} stale={stale} canRun={canRun} onRun={runAI} />}
+        suggestions={analysis ?? undefined}
+        suggestionsStale={stale}
       />
+      <Dialog
+        open={held !== null}
+        onClose={() => setHeld(null)}
+        title="This bug may already be reported"
+        testId="duplicate-dialog"
+        footer={
+          <>
+            <Button onClick={createAnyway} loading={create.isPending} data-testid="duplicate-create-anyway">
+              Report anyway
+            </Button>
+            <Button variant="primary" onClick={openExisting} data-testid="duplicate-open-existing">
+              Open {top?.key}
+            </Button>
+          </>
+        }
+      >
+        {top && (
+          <div className="flex flex-col gap-2">
+            <p>
+              <strong>{top.key}</strong> “{top.title}” is {percent(top.similarity)} similar to your report.
+            </p>
+            <p className="text-ink-2">If it’s the same problem, add what you know to it instead. If it’s different, report yours anyway.</p>
+          </div>
+        )}
+      </Dialog>
     </RequireCapability>
   )
 }
@@ -338,6 +447,7 @@ export function BugDetailPage() {
             )}
           </dl>
           <Attachments bug={bug} />
+          <BugAIPanel bug={bug} />
         </aside>
       </div>
     </article>

@@ -23,6 +23,8 @@ EXPECTED_TABLES = {
     "bug_history",
     "bug_attachments",
     "notifications",
+    "ai_analyses",  # v2.0 migration
+    "ai_decisions",  # v2.0 migration
     "alembic_version",
 }
 

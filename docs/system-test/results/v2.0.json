@@ -1,0 +1,1050 @@
+{
+  "version": "v2.0",
+  "api": "http://localhost:8000",
+  "executed_at": "2026-12-07 22:10:32 EST",
+  "procedures": [
+    {
+      "id": "SYS-V1-AUTH-01",
+      "title": "Self-registration creates a TESTER account",
+      "requirement": "FR-AUTH-1, FR-AUTH-4",
+      "status": "PASS",
+      "seconds": 0.29,
+      "steps": [
+        {
+          "n": 1,
+          "action": "POST /auth/register with a valid name, email and password",
+          "expected": "HTTP 201; role TESTER; no password in the response",
+          "actual": "HTTP 201, role=TESTER, password field returned=False",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "SYS-V1-AUTH-02",
+      "title": "Registration rejects a duplicate email in a different letter case",
+      "requirement": "FR-AUTH-1 (email unique, case-insensitive)",
+      "status": "PASS",
+      "seconds": 0.01,
+      "steps": [
+        {
+          "n": 1,
+          "action": "POST /auth/register with the same email in upper case",
+          "expected": "HTTP 409",
+          "actual": "HTTP 409 EMAIL_TAKEN",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "SYS-V1-AUTH-03",
+      "title": "Registration rejects a weak password",
+      "requirement": "FR-AUTH-1 (≥ 8 chars, letter and digit)",
+      "status": "PASS",
+      "seconds": 0.0,
+      "steps": [
+        {
+          "n": 1,
+          "action": "POST /auth/register with a password that has no digit",
+          "expected": "HTTP 422",
+          "actual": "HTTP 422 VALIDATION_ERROR",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "SYS-V1-AUTH-04",
+      "title": "Wrong password is refused without saying which part was wrong",
+      "requirement": "FR-AUTH-2",
+      "status": "PASS",
+      "seconds": 0.29,
+      "steps": [
+        {
+          "n": 1,
+          "action": "POST /auth/login with an existing email and a wrong password",
+          "expected": "HTTP 401",
+          "actual": "HTTP 401 INVALID_CREDENTIALS",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "SYS-V1-AUTH-05",
+      "title": "Login issues a 30-minute access token and a refresh token",
+      "requirement": "FR-AUTH-2",
+      "status": "PASS",
+      "seconds": 0.3,
+      "steps": [
+        {
+          "n": 1,
+          "action": "Log in as a tester and decode the access token",
+          "expected": "exp − iat = 1800 s; refresh token present",
+          "actual": "access token ttl=1800s, refresh_token issued=True",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "SYS-V1-AUTH-06",
+      "title": "Refresh tokens rotate and a used token cannot be replayed",
+      "requirement": "FR-AUTH-2, FR-AUTH-5",
+      "status": "PASS",
+      "seconds": 0.32,
+      "steps": [
+        {
+          "n": 1,
+          "action": "Refresh once with a valid refresh token",
+          "expected": "HTTP 200; a new refresh token is issued",
+          "actual": "HTTP 200; new refresh token issued=True",
+          "passed": true
+        },
+        {
+          "n": 2,
+          "action": "Present the same (now used) refresh token again",
+          "expected": "HTTP 401",
+          "actual": "HTTP 401 REFRESH_TOKEN_REUSED",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "SYS-V1-AUTH-07",
+      "title": "Logout revokes the refresh token server-side",
+      "requirement": "FR-AUTH-3",
+      "status": "PASS",
+      "seconds": 0.32,
+      "steps": [
+        {
+          "n": 1,
+          "action": "Log out, then try to refresh with the same token",
+          "expected": "logout 200/204; refresh HTTP 401",
+          "actual": "logout HTTP 204, refresh after logout HTTP 401",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "SYS-V1-AUTH-08",
+      "title": "Protected endpoints reject requests without a token",
+      "requirement": "FR-AUTH-5",
+      "status": "PASS",
+      "seconds": 0.0,
+      "steps": [
+        {
+          "n": 1,
+          "action": "GET /bugs with no Authorization header",
+          "expected": "HTTP 401 with error envelope",
+          "actual": "HTTP 401 UNAUTHENTICATED",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "SYS-V1-AUTH-09",
+      "title": "Profile response never exposes password data",
+      "requirement": "FR-AUTH-4",
+      "status": "PASS",
+      "seconds": 0.01,
+      "steps": [
+        {
+          "n": 1,
+          "action": "GET /users/me as a tester",
+          "expected": "HTTP 200; no field named like password",
+          "actual": "HTTP 200; keys=['capabilities', 'created_at', 'email', 'full_name', 'id', 'is_active', 'last_login_at', 'role']",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "SYS-V1-USR-01",
+      "title": "Only administrators manage users",
+      "requirement": "FR-USER-1, §3 permission matrix",
+      "status": "PASS",
+      "seconds": 0.02,
+      "steps": [
+        {
+          "n": 1,
+          "action": "GET /users as a tester, then as an admin",
+          "expected": "tester HTTP 403; admin HTTP 200",
+          "actual": "tester HTTP 403, admin HTTP 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "SYS-V1-USR-02",
+      "title": "An administrator cannot demote themself",
+      "requirement": "FR-USER-1",
+      "status": "PASS",
+      "seconds": 0.03,
+      "steps": [
+        {
+          "n": 1,
+          "action": "PATCH own role to TESTER",
+          "expected": "HTTP 403 with code SELF_MODIFICATION, role unchanged (documented in docs/06 §RBAC endpoints)",
+          "actual": "HTTP 403 SELF_MODIFICATION",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "SYS-V1-USR-03",
+      "title": "An administrator cannot deactivate themself",
+      "requirement": "FR-USER-1",
+      "status": "PASS",
+      "seconds": 0.01,
+      "steps": [
+        {
+          "n": 1,
+          "action": "PATCH own is_active to false",
+          "expected": "HTTP 403 with code SELF_MODIFICATION (documented in docs/06)",
+          "actual": "HTTP 403 SELF_MODIFICATION",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "SYS-V1-USR-04",
+      "title": "Role change by an administrator takes effect",
+      "requirement": "FR-USER-1",
+      "status": "PASS",
+      "seconds": 0.03,
+      "steps": [
+        {
+          "n": 1,
+          "action": "Admin sets a user's role to DEVELOPER",
+          "expected": "HTTP 200 and role DEVELOPER",
+          "actual": "self-registered TESTER → HTTP 200, role=DEVELOPER",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "SYS-V1-USR-05",
+      "title": "Changing own password requires the current password",
+      "requirement": "FR-USER-2",
+      "status": "PASS",
+      "seconds": 0.29,
+      "steps": [
+        {
+          "n": 1,
+          "action": "POST /users/me/password with a wrong current password",
+          "expected": "HTTP 400, 401, 403 or 422",
+          "actual": "HTTP 422 INVALID_CURRENT_PASSWORD",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "SYS-V1-BUG-01",
+      "title": "A tester reports a bug; it starts as NEW with a key",
+      "requirement": "FR-BUG-1, §4",
+      "status": "PASS",
+      "seconds": 0.03,
+      "steps": [
+        {
+          "n": 1,
+          "action": "POST /bugs as a tester with all required fields",
+          "expected": "HTTP 201; status NEW; priority MEDIUM; key BUG-n",
+          "actual": "HTTP 201, key=BUG-37, status=NEW, priority=MEDIUM",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "SYS-V1-BUG-02",
+      "title": "Developers cannot report bugs",
+      "requirement": "§3 (Create bug)",
+      "status": "PASS",
+      "seconds": 0.29,
+      "steps": [
+        {
+          "n": 1,
+          "action": "POST /bugs as a developer",
+          "expected": "HTTP 403",
+          "actual": "HTTP 403",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "SYS-V1-BUG-03",
+      "title": "Incomplete reports are rejected with field-level detail",
+      "requirement": "FR-BUG-1, NFR error envelope",
+      "status": "PASS",
+      "seconds": 0.01,
+      "steps": [
+        {
+          "n": 1,
+          "action": "POST /bugs without severity and category",
+          "expected": "HTTP 422 with details naming both fields",
+          "actual": "HTTP 422 VALIDATION_ERROR; fields=['actual_result', 'category', 'description', 'expected_result', 'severity', 'steps_to_reproduce']",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "SYS-V1-BUG-04",
+      "title": "A tester edits their own NEW bug but not someone else's",
+      "requirement": "§3 (own, while New/Open/Reopened)",
+      "status": "PASS",
+      "seconds": 0.32,
+      "steps": [
+        {
+          "n": 1,
+          "action": "PATCH own bug title",
+          "expected": "HTTP 200",
+          "actual": "HTTP 200, title='Export button misaligned on Safari'",
+          "passed": true
+        },
+        {
+          "n": 2,
+          "action": "Another tester PATCHes it",
+          "expected": "HTTP 403",
+          "actual": "HTTP 403 NOT_REPORTER",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "SYS-V1-BUG-05",
+      "title": "Only a project manager sets priority",
+      "requirement": "§3 (Set / change priority)",
+      "status": "PASS",
+      "seconds": 0.03,
+      "steps": [
+        {
+          "n": 1,
+          "action": "Tester sets priority, then PM sets priority",
+          "expected": "tester HTTP 403; PM HTTP 200",
+          "actual": "tester HTTP 403, PM HTTP 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "SYS-V1-BUG-06",
+      "title": "Triage NEW → OPEN is a project-manager decision",
+      "requirement": "§4 (NEW → OPEN)",
+      "status": "PASS",
+      "seconds": 0.03,
+      "steps": [
+        {
+          "n": 1,
+          "action": "Tester attempts NEW → OPEN, then PM does it",
+          "expected": "tester HTTP 403; PM HTTP 200, status OPEN",
+          "actual": "tester HTTP 403, PM HTTP 200 status=OPEN",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "SYS-V1-BUG-07",
+      "title": "Assignment only to active developers",
+      "requirement": "§4 (assignee rules)",
+      "status": "PASS",
+      "seconds": 0.05,
+      "steps": [
+        {
+          "n": 1,
+          "action": "PM assigns the bug to an administrator account",
+          "expected": "HTTP 409 or 422",
+          "actual": "HTTP 422 INVALID_ASSIGNEE",
+          "passed": true
+        },
+        {
+          "n": 2,
+          "action": "PM assigns the bug to a developer",
+          "expected": "HTTP 200; assignee shown",
+          "actual": "HTTP 200, assignee=Raj Mehta",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "SYS-V1-BUG-08",
+      "title": "Only the assigned developer starts work",
+      "requirement": "§4 (OPEN → IN_PROGRESS)",
+      "status": "PASS",
+      "seconds": 0.32,
+      "steps": [
+        {
+          "n": 1,
+          "action": "A different developer attempts to start work",
+          "expected": "HTTP 403 with error code",
+          "actual": "HTTP 403 NOT_ASSIGNEE",
+          "passed": true
+        },
+        {
+          "n": 2,
+          "action": "The assigned developer starts work",
+          "expected": "HTTP 200; status IN_PROGRESS",
+          "actual": "HTTP 200, status=IN_PROGRESS",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "SYS-V1-BUG-09",
+      "title": "Resolving a bug requires resolution notes",
+      "requirement": "§4 (IN_PROGRESS → RESOLVED)",
+      "status": "PASS",
+      "seconds": 0.03,
+      "steps": [
+        {
+          "n": 1,
+          "action": "Resolve without notes, then with notes",
+          "expected": "without notes HTTP 422; with notes HTTP 200 and resolved_at set",
+          "actual": "without notes HTTP 422; with notes HTTP 200, resolved_at set=True",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "SYS-V1-BUG-10",
+      "title": "A tester verifies and closes a resolved bug",
+      "requirement": "§4 (RESOLVED → CLOSED)",
+      "status": "PASS",
+      "seconds": 0.02,
+      "steps": [
+        {
+          "n": 1,
+          "action": "Tester closes the resolved bug",
+          "expected": "HTTP 200; status CLOSED; closed_at set",
+          "actual": "HTTP 200, status=CLOSED, closed_at set=True",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "SYS-V1-BUG-11",
+      "title": "Reopening requires a reason and clears the closed timestamp",
+      "requirement": "§4 (CLOSED → REOPENED)",
+      "status": "PASS",
+      "seconds": 0.04,
+      "steps": [
+        {
+          "n": 1,
+          "action": "Reopen without a reason, then with one",
+          "expected": "without reason HTTP 422; with reason HTTP 200, closed_at cleared",
+          "actual": "without reason HTTP 422; with reason HTTP 200, closed_at cleared=True",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "SYS-V1-BUG-12",
+      "title": "Invalid transitions are refused and list the allowed targets",
+      "requirement": "§4 (409 Conflict)",
+      "status": "PASS",
+      "seconds": 0.05,
+      "steps": [
+        {
+          "n": 1,
+          "action": "A NEW bug is moved directly to CLOSED, by a tester and by a PM",
+          "expected": "HTTP 409 for both; allowed_targets is [] for the tester and [OPEN] for the PM",
+          "actual": "tester HTTP 409 allowed_targets=[]; PM HTTP 409 allowed_targets=['OPEN']",
+          "passed": true
+        },
+        {
+          "n": 2,
+          "action": "A status is set to its current value",
+          "expected": "HTTP 409",
+          "actual": "first HTTP 409; same-status repeat HTTP 409",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "SYS-V1-CMT-01",
+      "title": "Attachments: allowed types are stored and downloadable; others are refused",
+      "requirement": "FR-BUG-4",
+      "status": "PASS",
+      "seconds": 0.05,
+      "steps": [
+        {
+          "n": 1,
+          "action": "Upload a .txt file, then a .exe file, then download the .txt",
+          "expected": ".txt HTTP 201; .exe HTTP 415 or 422; download returns the same bytes",
+          "actual": "txt upload HTTP 201; .exe upload HTTP 415 UNSUPPORTED_MEDIA_TYPE; download HTTP 200 bytes=19",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "SYS-V1-CMT-02",
+      "title": "Comments are listed oldest first and are open to every role",
+      "requirement": "FR-CMT-1",
+      "status": "PASS",
+      "seconds": 0.05,
+      "steps": [
+        {
+          "n": 1,
+          "action": "A developer and a PM add comments; a tester lists them",
+          "expected": "≥ 2 comments in chronological order",
+          "actual": "3 comments; ordered oldest first=True; authors=['Tina Torres', 'Raj Mehta', 'Priya Patel']",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "SYS-V1-HIST-01",
+      "title": "Every change writes an audit entry",
+      "requirement": "FR-HIST-1",
+      "status": "PASS",
+      "seconds": 0.01,
+      "steps": [
+        {
+          "n": 1,
+          "action": "View the bug history after create, assign, status changes",
+          "expected": "entries include CREATED, ASSIGNED and STATUS_CHANGED with an actor",
+          "actual": "14 entries; actions=['ASSIGNED', 'ATTACHMENT_ADDED', 'COMMENT_ADDED', 'CREATED', 'FIELD_UPDATED', 'PRIORITY_CHANGED', 'STATUS_CHANGED']",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "SYS-V1-NOTIF-01",
+      "title": "Assignment creates a notification for the assignee",
+      "requirement": "FR-NOTIF-1",
+      "status": "PASS",
+      "seconds": 0.04,
+      "steps": [
+        {
+          "n": 1,
+          "action": "Look up the assignee's notifications for the assigned bug",
+          "expected": "one assignment notification",
+          "actual": "assignee has 1 assignment notification(s) for BUG-37",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "SYS-V1-NOTIF-02",
+      "title": "People are not notified about their own comments",
+      "requirement": "FR-NOTIF-1 (excluding author)",
+      "status": "PASS",
+      "seconds": 0.04,
+      "steps": [
+        {
+          "n": 1,
+          "action": "Developer comments on a bug they are assigned to; unread count",
+          "expected": "unread count unchanged",
+          "actual": "developer unread before=17, after own comment=17",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "SYS-V1-NOTIF-03",
+      "title": "Notifications can be marked read one at a time or all at once",
+      "requirement": "FR-NOTIF-2",
+      "status": "PASS",
+      "seconds": 0.05,
+      "steps": [
+        {
+          "n": 1,
+          "action": "Mark one read, then read-all; check the unread count each time",
+          "expected": "count drops; read-all leaves 0",
+          "actual": "unread 17→16 after marking one; read-all HTTP 200 → 0",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "SYS-V1-SRCH-01",
+      "title": "Filter by status returns only that status",
+      "requirement": "FR-SRCH-1",
+      "status": "PASS",
+      "seconds": 0.02,
+      "steps": [
+        {
+          "n": 1,
+          "action": "GET /bugs?status=OPEN as a PM",
+          "expected": "every result is OPEN",
+          "actual": "6 OPEN bugs; statuses returned=['OPEN']",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "SYS-V1-SRCH-02",
+      "title": "Filters combine with AND",
+      "requirement": "FR-SRCH-1 (combinable)",
+      "status": "PASS",
+      "seconds": 0.02,
+      "steps": [
+        {
+          "n": 1,
+          "action": "Status OPEN, severity MEDIUM and category BACKEND together",
+          "expected": "every result matches all three",
+          "actual": "1 bugs match all three filters; all match=True",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "SYS-V1-SRCH-03",
+      "title": "Keyword matches the bug key and the title",
+      "requirement": "FR-SRCH-1 (keyword: title/description/key)",
+      "status": "PASS",
+      "seconds": 0.04,
+      "steps": [
+        {
+          "n": 1,
+          "action": "Search by a bug key, then by a word from a title",
+          "expected": "both return ≥ 1 result",
+          "actual": "key search total=1; word search total=3",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "SYS-V1-SRCH-04",
+      "title": "Pagination returns stable, non-overlapping pages",
+      "requirement": "FR-SRCH-1 (paginated)",
+      "status": "PASS",
+      "seconds": 0.02,
+      "steps": [
+        {
+          "n": 1,
+          "action": "Request pages 1 and 2 with page_size 5",
+          "expected": "same total; 5 items each; no shared ids",
+          "actual": "total=38, page sizes 5/5, overlap=0",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "SYS-V1-SRCH-05",
+      "title": "Results can be sorted in both directions",
+      "requirement": "FR-SRCH-1 (sortable)",
+      "status": "PASS",
+      "seconds": 0.03,
+      "steps": [
+        {
+          "n": 1,
+          "action": "Sort by created_at ascending and descending",
+          "expected": "reverse orders of each other",
+          "actual": "ascending first=BUG-2, descending first=BUG-38",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "SYS-V1-SRCH-06",
+      "title": "Created-date range is honoured",
+      "requirement": "FR-SRCH-1 (created-date range)",
+      "status": "PASS",
+      "seconds": 0.02,
+      "steps": [
+        {
+          "n": 1,
+          "action": "Filter to a date range with no bugs",
+          "expected": "total 0",
+          "actual": "bugs created in 2000-01-01..02 = 0",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "SYS-V1-SRCH-07",
+      "title": "Oversized page requests are refused",
+      "requirement": "NFR reliability (input validation)",
+      "status": "PASS",
+      "seconds": 0.01,
+      "steps": [
+        {
+          "n": 1,
+          "action": "GET /bugs?page_size=10000",
+          "expected": "HTTP 422",
+          "actual": "HTTP 422 VALIDATION_ERROR",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "SYS-V1-SEC-01",
+      "title": "Search input is treated as data, not SQL",
+      "requirement": "NFR security (input validation)",
+      "status": "PASS",
+      "seconds": 0.01,
+      "steps": [
+        {
+          "n": 1,
+          "action": "Search for an SQL injection string",
+          "expected": "HTTP 200 with no rows; no server error",
+          "actual": "HTTP 200, total=0",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "SYS-V1-DASH-01",
+      "title": "Summary totals agree with the bug list",
+      "requirement": "FR-DASH-1",
+      "status": "PASS",
+      "seconds": 0.03,
+      "steps": [
+        {
+          "n": 1,
+          "action": "Compare summary total, sum by status and the list total",
+          "expected": "all three equal",
+          "actual": "summary total=38, sum by status=38, bug list total=38",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "SYS-V1-DASH-02",
+      "title": "Created-vs-resolved trend covers the requested days",
+      "requirement": "FR-DASH-1 (daily trend, configurable range)",
+      "status": "PASS",
+      "seconds": 0.02,
+      "steps": [
+        {
+          "n": 1,
+          "action": "GET /dashboard/trends for 14 days",
+          "expected": "HTTP 200; 14 points",
+          "actual": "HTTP 200, points=14",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "SYS-V1-DASH-03",
+      "title": "Workload and activity feeds are available to all signed-in roles",
+      "requirement": "FR-DASH-1",
+      "status": "PASS",
+      "seconds": 0.03,
+      "steps": [
+        {
+          "n": 1,
+          "action": "GET workload and activity as a PM",
+          "expected": "both HTTP 200",
+          "actual": "workload HTTP 200; activity HTTP 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "SYS-V1-DASH-04",
+      "title": "Reports are limited to project managers and administrators",
+      "requirement": "§3 (Reports & analytics)",
+      "status": "PASS",
+      "seconds": 0.03,
+      "steps": [
+        {
+          "n": 1,
+          "action": "GET /dashboard/reports as a tester, then as a PM",
+          "expected": "tester HTTP 403; PM HTTP 200",
+          "actual": "tester HTTP 403, PM HTTP 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "SYS-V1-OPS-01",
+      "title": "Liveness and readiness endpoints respond",
+      "requirement": "NFR observability",
+      "status": "PASS",
+      "seconds": 0.01,
+      "steps": [
+        {
+          "n": 1,
+          "action": "GET /health and /health/ready",
+          "expected": "both HTTP 200",
+          "actual": "/health HTTP 200; /health/ready HTTP 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "SYS-V1-OPS-02",
+      "title": "Errors use the standard envelope with a request ID",
+      "requirement": "NFR reliability",
+      "status": "PASS",
+      "seconds": 0.01,
+      "steps": [
+        {
+          "n": 1,
+          "action": "GET a bug that does not exist",
+          "expected": "HTTP 404; error.code, message and request_id present",
+          "actual": "HTTP 404; envelope keys=['code', 'details', 'message', 'request_id']",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "SYS-V1-OPS-03",
+      "title": "Only allow-listed web origins may call the API",
+      "requirement": "NFR security (CORS allow-list)",
+      "status": "PASS",
+      "seconds": 0.0,
+      "steps": [
+        {
+          "n": 1,
+          "action": "Preflight from an allowed origin, then from a foreign one",
+          "expected": "allowed origin echoed; foreign origin not allowed",
+          "actual": "allowed origin ACAO='http://localhost:5173'; foreign origin ACAO=None",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "SYS-V1-OPS-04",
+      "title": "Every response carries a request ID for log correlation",
+      "requirement": "NFR observability",
+      "status": "PASS",
+      "seconds": 0.01,
+      "steps": [
+        {
+          "n": 1,
+          "action": "GET /bugs and inspect headers",
+          "expected": "X-Request-ID header present",
+          "actual": "X-Request-ID present=True",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "SYS-V1-PERF-01",
+      "title": "Bug list p95 latency under 300 ms",
+      "requirement": "NFR performance",
+      "status": "PASS",
+      "seconds": 0.26,
+      "steps": [
+        {
+          "n": 1,
+          "action": "Send 20 filtered, sorted list requests and take the 95th percentile",
+          "expected": "p95 < 300 ms",
+          "actual": "p95 = 15 ms over 20 requests on 36 bugs",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "SYS-V1-SEC-02",
+      "title": "Repeated sign-in attempts are rate limited",
+      "requirement": "NFR security (rate limit on auth endpoints)",
+      "status": "PASS",
+      "seconds": 0.32,
+      "steps": [
+        {
+          "n": 1,
+          "action": "Send 12 wrong-password logins in quick succession",
+          "expected": "at least one HTTP 429",
+          "actual": "statuses over 12 attempts: [401, 429]; 429 count=11",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "SYS-V2-AI-01",
+      "title": "AI provider status is visible and exposes no secrets",
+      "requirement": "NFR-AI-3, NFR-AI-4",
+      "status": "PASS",
+      "seconds": 0.02,
+      "steps": [
+        {
+          "n": 1,
+          "action": "GET /ai/status as a tester",
+          "expected": "HTTP 200; provider and availability shown; no key material",
+          "actual": "HTTP 200; provider=heuristic; available=True; fields=['available', 'duplicate_threshold', 'min_confidence', 'model', 'provider', 'timeout_seconds']",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "SYS-V2-AI-02",
+      "title": "Analysis suggests a category and severity with confidence and explanation",
+      "requirement": "FR-AI-2, FR-AI-4",
+      "status": "PASS",
+      "seconds": 0.06,
+      "steps": [
+        {
+          "n": 1,
+          "action": "POST /ai/analyze with a login defect",
+          "expected": "HTTP 200; both suggestions have confidence in [0,1] and an explanation",
+          "actual": "HTTP 200; category=AUTHENTICATION; severity=MEDIUM; confidences=[0.88, 0.45]; explanations present=True",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "SYS-V2-AI-03",
+      "title": "Suggesting never saves a bug",
+      "requirement": "FR-AI-1 (review before save)",
+      "status": "PASS",
+      "seconds": 0.05,
+      "steps": [
+        {
+          "n": 1,
+          "action": "Count matching bugs, request an analysis, count again",
+          "expected": "counts equal",
+          "actual": "matching bugs before=0, after analysis=0",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "SYS-V2-AI-04",
+      "title": "Duplicate detection finds the matching existing bug above the threshold",
+      "requirement": "FR-AI-3",
+      "status": "PASS",
+      "seconds": 0.05,
+      "steps": [
+        {
+          "n": 1,
+          "action": "Create an original bug, then analyse a similar draft",
+          "expected": "original is the top match with similarity ≥ threshold",
+          "actual": "HTTP 200; top match=BUG-39 similarity=0.8; likely_duplicate=True",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "SYS-V2-AI-05",
+      "title": "A bug is never its own duplicate",
+      "requirement": "FR-AI-3",
+      "status": "PASS",
+      "seconds": 0.03,
+      "steps": [
+        {
+          "n": 1,
+          "action": "Ask for duplicates of an existing bug",
+          "expected": "the bug is absent from its own results",
+          "actual": "HTTP 200; the bug itself in its own results=False",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "SYS-V2-AI-06",
+      "title": "Invalid model output is discarded, not applied",
+      "requirement": "NFR-AI-1",
+      "status": "PASS",
+      "seconds": 0.01,
+      "steps": [
+        {
+          "n": 1,
+          "action": "Categorise a meaningless draft",
+          "expected": "either no category, or a value from the enum; never an invented value",
+          "actual": "HTTP 200; category=OTHER; warnings=['Category suggestion has low confidence (25%). Review it before applying.']",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "SYS-V2-AI-07",
+      "title": "Priority cannot sit two or more levels below severity",
+      "requirement": "FR-AI-4, business rules",
+      "status": "PASS",
+      "seconds": 0.02,
+      "steps": [
+        {
+          "n": 1,
+          "action": "Recommend for a data-exposure defect",
+          "expected": "severity − priority ≤ 1 level",
+          "actual": "severity=CRITICAL, priority=CRITICAL, gap=0; rule adjusted=None",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "SYS-V2-AI-08",
+      "title": "Summary surfaces key technical facts",
+      "requirement": "FR-AI-5",
+      "status": "PASS",
+      "seconds": 0.03,
+      "steps": [
+        {
+          "n": 1,
+          "action": "Summarise a bug that contains an HTTP status and an endpoint",
+          "expected": "key_facts include HTTP 500 and the endpoint path",
+          "actual": "HTTP 200; key_facts=['HTTP 500', 'POST /api/v1/exports', 'Chrome 126']",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "SYS-V2-AI-09",
+      "title": "Developer recommendations are ranked by score",
+      "requirement": "FR-AI-6",
+      "status": "PASS",
+      "seconds": 0.01,
+      "steps": [
+        {
+          "n": 1,
+          "action": "Ask for developer recommendations for a performance defect",
+          "expected": "scores in descending order",
+          "actual": "3 developers; scores=[0.771, 0.4, 0.4]; sorted=True",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "SYS-V2-AI-10",
+      "title": "AI endpoints degrade without a 5xx",
+      "requirement": "NFR-AI-2",
+      "status": "PASS",
+      "seconds": 0.03,
+      "steps": [
+        {
+          "n": 1,
+          "action": "Analyse a valid draft",
+          "expected": "HTTP 200 with a status from the defined set",
+          "actual": "HTTP 200; available=True; status=SUCCESS",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "SYS-V2-AI-11",
+      "title": "Accepted and overridden suggestions are logged",
+      "requirement": "FR-AI-7",
+      "status": "PASS",
+      "seconds": 0.08,
+      "steps": [
+        {
+          "n": 1,
+          "action": "Analyse a draft, then create a bug linked to the analysis; read the log",
+          "expected": "HTTP 201; decisions recorded",
+          "actual": "bug HTTP 201; logged decisions=[('CATEGORY', False), ('SEVERITY', False)]",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "SYS-V2-AI-12",
+      "title": "API responses never contain provider keys",
+      "requirement": "NFR-AI-3",
+      "status": "PASS",
+      "seconds": 0.01,
+      "steps": [
+        {
+          "n": 1,
+          "action": "GET /ai/status and inspect the body",
+          "expected": "no key material",
+          "actual": "status body contains key material=False",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "SYS-V2-AI-13",
+      "title": "AI logs show each user only their own requests (except PMs)",
+      "requirement": "FR-AI-7, §3 authorization",
+      "status": "PASS",
+      "seconds": 0.04,
+      "steps": [
+        {
+          "n": 1,
+          "action": "A tester lists the AI log; a PM lists it",
+          "expected": "tester sees only their own requests; PM sees all",
+          "actual": "tester sees requesters=['Tina Torres']; PM sees 3 requesters",
+          "passed": true
+        }
+      ]
+    }
+  ]
+}
